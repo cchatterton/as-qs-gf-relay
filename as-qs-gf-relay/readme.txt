@@ -1,0 +1,28 @@
+=== AS QS GF Relay ===
+Tags: gravity-forms, attribution, query-string, forms
+Requires at least: 7.0
+Stable tag: 0.1.0
+Requires PHP: 7.4
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Captures request attributes in a cookie and populates Gravity Forms fields from their first or latest observed values.
+
+== Description ==
+
+AS QS GF Relay captures query-string attributes and selected server attributes in a first-party visitor cookie. Gravity Forms fields with dynamic population enabled can use Admin Field Labels such as qs_value_1 (first ?value=) and qs_value_0 (latest ?value=). Server attributes use labels such as server_http_referer_1 and server_http_referer_0.
+
+No external service receives the captured data. The cookie is HttpOnly, SameSite=Lax and lasts 90 days after the latest captured request. Site administrators can configure capture under Settings > AS QS GF Relay.
+
+== Installation ==
+
+1. Upload and activate the plugin ZIP.
+2. Choose capture sources under Settings > AS QS GF Relay.
+3. Enable dynamic population and enter a Parameter Name on each Gravity Forms destination field.
+4. Set the Admin Field Label to the desired qs_ or server_ name ending in _1 or _0.
+5. Exclude form pages from full-page caching so PHP can populate fields.
+
+== Changelog ==
+
+= 0.1.0 =
+* Initial release with query-string and selected server attribute capture, first/latest lookup, and Gravity Forms population.

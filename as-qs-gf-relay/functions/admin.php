@@ -1,0 +1,84 @@
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+function asqgfr_sanitize_options($input): array
+{
+    $input = is_array($input) ? $input : array();
+    $allowed = array_keys(asqgfr_server_fields());
+    $requested = array();
+    if (isset($input['server_keys']) && is_array($input['server_keys'])) {
+        foreach ($input['server_keys'] as $key) {
+            if (is_string($key)) {
+                $requested[] = strtoupper(sanitize_key($key));
+            }
+        }
+    }
+    $selected = array_values(array_intersect($allowed, $requested));
+
+    return array(
+        'capture_qs' => empty($input['capture_qs']) ? 0 : 1,
+        'server_keys' => $selected,
+    );
+}
+
+function asqgfr_register_settings(): void
+{
+    register_setting('asqgfr_settings', 'asqgfr_options', array(
+        'type' => 'array',
+        'sanitize_callback' => 'asqgfr_sanitize_options',
+        'default' => asqgfr_default_options(),
+    ));
+}
+
+function asqgfr_add_settings_page(): void
+{
+    add_options_page(
+        __('AS QS GF Relay', 'as-qs-gf-relay'),
+        __('AS QS GF Relay', 'as-qs-gf-relay'),
+        'manage_options',
+        'as-qs-gf-relay',
+        'asqgfr_render_settings_page'
+    );
+}
+
+function asqgfr_render_settings_page(): void
+{
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    $options = asqgfr_options();
+    ?>
+    <div class="wrap">
+        <h1><?php esc_html_e('AS QS GF Relay', 'as-qs-gf-relay'); ?></h1>
+        <p><?php esc_html_e('Choose which request attributes to keep in a visitor cookie for Gravity Forms population.', 'as-qs-gf-relay'); ?></p>
+        <?php settings_errors(); ?>
+        <form method="post" action="options.php">
+            <?php settings_fields('asqgfr_settings'); ?>
+            <h2><?php esc_html_e('Query string', 'as-qs-gf-relay'); ?></h2>
+            <label>
+                <input type="checkbox" name="asqgfr_options[capture_qs]" value="1" <?php checked(!empty($options['capture_qs'])); ?>>
+                <?php esc_html_e('Track query-string attributes', 'as-qs-gf-relay'); ?>
+            </label>
+            <p class="description"><?php esc_html_e('Each name and value is recorded in arrival order, including repeated names.', 'as-qs-gf-relay'); ?></p>
+            <h2><?php esc_html_e('Server attributes', 'as-qs-gf-relay'); ?></h2>
+            <fieldset>
+                <legend class="screen-reader-text"><?php esc_html_e('Server attributes to track', 'as-qs-gf-relay'); ?></legend>
+                <?php foreach (asqgfr_server_fields() as $key => $label) : ?>
+                    <p><label>
+                        <input type="checkbox" name="asqgfr_options[server_keys][]" value="<?php echo esc_attr($key); ?>" <?php checked(in_array($key, (array) $options['server_keys'], true)); ?>>
+                        <?php echo esc_html($label); ?>
+                    </label></p>
+                <?php endforeach; ?>
+            </fieldset>
+            <p class="description"><?php esc_html_e('Referrer is enabled initially. IP address and browser details can be personal data; enable only when needed.', 'as-qs-gf-relay'); ?></p>
+            <h2><?php esc_html_e('Gravity Forms labels', 'as-qs-gf-relay'); ?></h2>
+            <p><?php esc_html_e('Enable “Allow field to be populated dynamically” and set a Parameter Name. Set the Admin Field Label to qs_value_1 for the first ?value=, or qs_value_0 for the latest. For the referrer, use server_http_referer_1 or server_http_referer_0.', 'as-qs-gf-relay'); ?></p>
+            <p><?php esc_html_e('The cookie lasts 90 days. Older middle observations are removed as it fills; if too many distinct names remain, the oldest name is removed. Exclude cached form pages so Gravity Forms can read the cookie on each visit.', 'as-qs-gf-relay'); ?></p>
+            <?php submit_button(__('Save settings', 'as-qs-gf-relay')); ?>
+        </form>
+    </div>
+    <?php
+}

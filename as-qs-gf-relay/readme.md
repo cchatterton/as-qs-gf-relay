@@ -1,0 +1,37 @@
+# AS QS GF Relay
+
+Author: AlphaSys  
+Version: 0.1.0  
+Status: Beta
+
+## Purpose
+
+Records query-string attributes and selected PHP `$_SERVER` attributes in a first-party visitor cookie, then populates enabled Gravity Forms fields with the first or latest value for a name.
+
+## Setup
+
+1. Install and activate the ZIP in WordPress.
+2. Open **Settings → AS QS GF Relay**. Query-string capture and `HTTP_REFERER` capture are on initially. Select any other server attributes needed and save.
+3. In Gravity Forms, enable **Allow field to be populated dynamically** for each destination field and enter a Parameter Name. Set its **Admin Field Label** using the names below.
+4. Exclude pages with these forms from full-page caching. Gravity Forms performs this population in PHP.
+
+| Admin Field Label | Value |
+| --- | --- |
+| `qs_value_1` | First observed `?value=` |
+| `qs_value_0` | Latest observed `?value=` |
+| `server_http_referer_1` | First observed `$_SERVER['HTTP_REFERER']` |
+| `server_http_referer_0` | Latest observed `$_SERVER['HTTP_REFERER']` |
+
+The prefix is `qs_` or `server_`, followed by the exact query key or the server key, followed by `_1` or `_0`. Query keys are case-sensitive. Server keys are case-insensitive in the Admin Field Label. A missing observation leaves the field's current population value intact. A current page's query and server attributes are captured before the form is rendered.
+
+## Data and limits
+
+The `as_qs_gf_relay` cookie is first-party, `HttpOnly`, `SameSite=Lax`, and expires 90 days after the latest captured request. It stores an ordered array of source, key, value and timestamp observations. It does not send data to an external service. It records repeated query keys in URL order and truncates values to 200 characters. Query keys longer than 80 bytes and empty keys are ignored.
+
+The cookie is capped at 40 observations and about 3.5 KB encoded. Trimming removes middle observations first so the first and latest values for each retained name remain available. If too many different names remain, it removes the oldest name and all its observations. No database tables are created.
+
+Server choices are `HTTP_REFERER`, `REQUEST_URI`, `HTTP_USER_AGENT`, `HTTP_ACCEPT_LANGUAGE`, and `REMOTE_ADDR`. Referrer can contain a query string; IP and browser data may be personal data. Site administrators should enable only the data they need and align their privacy notice and consent setup with their site requirements. Disabling a capture source stops future observations; previously captured values remain until the cookie expires or is cleared by the visitor.
+
+## Compatibility
+
+Requires WordPress 7.0 and PHP 7.4 or newer. Gravity Forms is optional for activation but required for field population. The AlphaSys Update Controller integration is optional for normal operation. The settings page uses native WordPress controls in Author Branded mode.
