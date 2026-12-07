@@ -63,11 +63,12 @@ function asqgfr_render_diagnostics(): void
         <style>
             body { max-width: 70rem; margin: 2rem auto; padding: 0 1rem; font: .875rem/1.5 system-ui, sans-serif; color: #1d2327; }
             h1, p, table, th, td, button { font: inherit; }
-            h1 { margin: 0 0 1.5rem; }
+            h1 { margin: 0 0 1.5rem; font-weight: 700; }
             form { margin: 1.5rem 0; }
             table { width: 100%; border-collapse: collapse; table-layout: fixed; }
             th, td { padding: .75rem; border: .0625rem solid #d3d8dc; text-align: left; vertical-align: top; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             thead { background: #f1f4f6; }
+            thead th { font-weight: 700; }
             tbody:nth-of-type(even) { background: #f8fafb; }
             tbody + tbody tr:first-child th, tbody + tbody tr:first-child td { border-top-width: .15rem; }
             .asqgfr-copy { display: block; width: 100%; border: 0; background: transparent; color: inherit; padding: 0; text-align: left; cursor: copy; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
