@@ -43,6 +43,8 @@ register_shutdown_function(static function (): void {
         !preg_match('/data-copy="server_http_referer_0"[^>]*>server_http_referer_0<\/button>.*?data-copy="https:\/\/latest\.example\/path"[^>]*>https:\/\/latest\.example\/path<\/button>/s', $html) ||
         strpos($html, 'In Gravity Forms, enable') === false ||
         strpos($html, 'font: .875rem/1.5 system-ui') === false ||
+        strpos($html, 'white-space: nowrap; overflow: hidden; text-overflow: ellipsis;') === false ||
+        strpos($html, 'title="Click to copy: https://first.example/path"') === false ||
         strpos($html, 'Decoded JSON') !== false || strpos($html, 'Pages visited') !== false ||
         strpos($html, 'Clear this browser') === false || strpos($html, 'asqgfr_nonce') === false) {
         fwrite(STDERR, "Anonymous viewer output failed.\n");

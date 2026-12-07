@@ -66,11 +66,11 @@ function asqgfr_render_diagnostics(): void
             h1 { margin: 0 0 1.5rem; }
             form { margin: 1.5rem 0; }
             table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            th, td { padding: .75rem; border: .0625rem solid #d3d8dc; text-align: left; vertical-align: top; }
+            th, td { padding: .75rem; border: .0625rem solid #d3d8dc; text-align: left; vertical-align: top; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             thead { background: #f1f4f6; }
             tbody:nth-of-type(even) { background: #f8fafb; }
             tbody + tbody tr:first-child th, tbody + tbody tr:first-child td { border-top-width: .15rem; }
-            .asqgfr-copy { display: block; width: 100%; border: 0; background: transparent; color: inherit; padding: 0; text-align: left; cursor: copy; overflow-wrap: anywhere; }
+            .asqgfr-copy { display: block; width: 100%; border: 0; background: transparent; color: inherit; padding: 0; text-align: left; cursor: copy; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .asqgfr-copy:hover { text-decoration: underline; }
             .asqgfr-copy:focus-visible { outline: .125rem solid #2271b1; outline-offset: .125rem; }
             .asqgfr-copy-status { display: none; position: fixed; right: 1rem; bottom: 1rem; padding: .5rem .75rem; background: #1d2327; color: #fff; }
@@ -104,13 +104,13 @@ function asqgfr_render_diagnostics(): void
                 <tbody>
                     <tr>
                         <th scope="row"><?php esc_html_e('First', 'as-qs-gf-relay'); ?></th>
-                        <td><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['first_label']); ?>" data-kind="key" title="<?php esc_attr_e('Click to copy', 'as-qs-gf-relay'); ?>"><?php echo esc_html($row['first_label']); ?></button></td>
-                        <td><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['first_value']); ?>" data-kind="value" title="<?php esc_attr_e('Click to copy', 'as-qs-gf-relay'); ?>"><?php echo esc_html($row['first_value']); ?></button></td>
+                        <td><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['first_label']); ?>" data-kind="key" title="<?php echo esc_attr(sprintf(__('Click to copy: %s', 'as-qs-gf-relay'), $row['first_label'])); ?>"><?php echo esc_html($row['first_label']); ?></button></td>
+                        <td><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['first_value']); ?>" data-kind="value" title="<?php echo esc_attr(sprintf(__('Click to copy: %s', 'as-qs-gf-relay'), $row['first_value'])); ?>"><?php echo esc_html($row['first_value']); ?></button></td>
                     </tr>
                     <tr>
                         <th scope="row"><?php esc_html_e('Latest', 'as-qs-gf-relay'); ?></th>
-                        <td><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['latest_label']); ?>" data-kind="key" title="<?php esc_attr_e('Click to copy', 'as-qs-gf-relay'); ?>"><?php echo esc_html($row['latest_label']); ?></button></td>
-                        <td><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['latest_value']); ?>" data-kind="value" title="<?php esc_attr_e('Click to copy', 'as-qs-gf-relay'); ?>"><?php echo esc_html($row['latest_value']); ?></button></td>
+                        <td><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['latest_label']); ?>" data-kind="key" title="<?php echo esc_attr(sprintf(__('Click to copy: %s', 'as-qs-gf-relay'), $row['latest_label'])); ?>"><?php echo esc_html($row['latest_label']); ?></button></td>
+                        <td><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['latest_value']); ?>" data-kind="value" title="<?php echo esc_attr(sprintf(__('Click to copy: %s', 'as-qs-gf-relay'), $row['latest_value'])); ?>"><?php echo esc_html($row['latest_value']); ?></button></td>
                     </tr>
                 </tbody>
             <?php endforeach; ?>

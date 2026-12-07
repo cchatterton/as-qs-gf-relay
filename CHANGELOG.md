@@ -2,6 +2,10 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.8 - 2026-12-07
+
+- Keep cookie viewer cells on one line and shorten overflow with an ellipsis; hovering shows the full text, and clicking copies it.
+
 ## 0.1.7 - 2026-12-07
 
 - Show First / Last, Key, and Value in three columns; click a key or value to copy it.
