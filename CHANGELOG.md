@@ -2,6 +2,11 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.10 - 2026-12-07
+
+- Clear the visitor cookie after a successful non-spam Gravity Forms submission when the submitted form has an enabled relay mapping with a stored value.
+- Preserve the cookie for unrelated, disabled, and spam submissions, and prevent the submission request from recreating it.
+
 ## 0.1.9 - 2026-12-07
 
 - Bold the cookie viewer title and table headings.

@@ -1,7 +1,7 @@
 # AS QS GF Relay
 
 Author: AlphaSys  
-Version: 0.1.9<br>
+Version: 0.1.10<br>
 Status: Beta
 
 ## Purpose
@@ -24,6 +24,8 @@ Records query-string attributes and selected PHP `$_SERVER` attributes in a firs
 | `server_http_referer_0` | Latest observed `$_SERVER['HTTP_REFERER']` |
 
 The prefix is `qs_` or `server_`, followed by the exact query key or the server key, followed by `_1` or `_0`. Query keys are case-sensitive. Server keys are case-insensitive in the Admin Field Label. A missing observation leaves the field's current population value intact. A current page's query and server attributes are captured before the form is rendered.
+
+After a successful non-spam Gravity Forms submission, the plugin clears that browser's relay cookie if the submitted form has an enabled dynamic population field with a valid relay Admin Field Label and a stored nonempty cookie value. The submission request cannot recreate the cookie after clearing. Unrelated forms, disabled mappings, and failed submissions leave the cookie in place.
 
 ## Data and limits
 

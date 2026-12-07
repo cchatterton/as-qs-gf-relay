@@ -46,7 +46,8 @@ function asqgfr_is_internal_admin_referrer(string $url): bool
 
 function asqgfr_capture_request(): void
 {
-    if (is_admin() || (function_exists('wp_doing_ajax') && wp_doing_ajax()) ||
+    if (!empty($GLOBALS['asqgfr_cookie_cleared_after_submission']) || is_admin() ||
+        (function_exists('wp_doing_ajax') && wp_doing_ajax()) ||
         (defined('REST_REQUEST') && REST_REQUEST) || (function_exists('is_preview') && is_preview()) ||
         (function_exists('is_feed') && is_feed())) {
         return;
@@ -54,6 +55,7 @@ function asqgfr_capture_request(): void
 
     $options = asqgfr_options();
     $payload = asqgfr_read_payload();
+    $GLOBALS['asqgfr_request_cookie_payload'] = $payload;
     $changed = !empty($GLOBALS['asqgfr_cookie_needs_reset']);
 
     if (!empty($options['capture_qs'])) {

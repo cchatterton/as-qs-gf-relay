@@ -46,7 +46,7 @@ $rows = asqgfr_diagnostic_rows($payload);
 check($rows[0]['first_label'] === 'qs_value_1' && $rows[0]['latest_label'] === 'qs_value_0', 'Copyable query labels');
 check($rows[0]['first_value'] === 'first' && $rows[0]['latest_value'] === 'second', 'Readable first/latest values');
 
-$field = (object) array('allowsPrepopulate' => true, 'adminLabel' => 'qs_value_1');
+$field = (object) array('allowsPrepopulate' => true, 'inputName' => 'relay_value', 'adminLabel' => 'qs_value_1');
 check(asqgfr_populate_field('fallback', $field, 'anything') === 'first', 'Gravity Forms first');
 $field->adminLabel = 'qs_value_0';
 check(asqgfr_populate_field('fallback', $field, 'anything') === 'second', 'Gravity Forms latest');
@@ -54,6 +54,9 @@ $field->adminLabel = 'server_http_referer_0';
 check(asqgfr_populate_field('fallback', $field, 'anything') === 'https://example.org/start', 'Gravity Forms server');
 $field->allowsPrepopulate = false;
 check(asqgfr_populate_field('fallback', $field, 'anything') === 'fallback', 'Disabled population');
+$field->allowsPrepopulate = true;
+$field->inputName = '';
+check(asqgfr_populate_field('fallback', $field, 'anything') === 'https://example.org/start', 'Existing input-level population remains supported');
 
 $_SERVER['QUERY_STRING'] = 'value=third';
 $_SERVER['HTTP_REFERER'] = 'https://example.test/wp-admin/site-editor.php?p=pattern';
@@ -115,5 +118,57 @@ asqgfr_capture_request();
 $payload = asqgfr_read_payload();
 check($payload['observations'] === array() && count($payload['visits']) === 1 && $payload['visits'][0]['page_id'] === 456, 'Page visit captured without query or server attributes');
 check(asqgfr_clear_cookie() && !isset($_COOKIE[ASQGFR_COOKIE_NAME]) && asqgfr_read_payload()['observations'] === array(), 'Clear action removes this browser cookie and in-request payload');
+
+$mapped_field = (object) array('allowsPrepopulate' => true, 'inputName' => 'campaign', 'adminLabel' => 'qs_campaign_0');
+$form = array('fields' => array($mapped_field));
+$cookie_payload = asqgfr_empty_payload();
+$cookie_payload = asqgfr_add_observation($cookie_payload, 'qs', 'campaign', 'old');
+$_COOKIE[ASQGFR_COOKIE_NAME] = json_encode($cookie_payload);
+unset($GLOBALS['asqgfr_payload'], $GLOBALS['asqgfr_request_cookie_payload']);
+asqgfr_clear_after_submission(array('status' => 'spam'), $form);
+check(isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Spam submission preserves cookie');
+asqgfr_clear_after_submission(array('status' => 'active'), array('fields' => array((object) array('allowsPrepopulate' => true, 'inputName' => 'other', 'adminLabel' => 'qs_other_0'))));
+check(isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Unrelated form preserves cookie');
+$mapped_field->allowsPrepopulate = false;
+asqgfr_clear_after_submission(array('status' => 'active'), $form);
+check(isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Disabled dynamic population preserves cookie');
+$mapped_field->allowsPrepopulate = true;
+$mapped_field->inputName = '';
+asqgfr_clear_after_submission(array('status' => 'active'), $form);
+check(isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Missing parameter name preserves cookie');
+$mapped_field->inputName = 'campaign';
+asqgfr_clear_after_submission(array('status' => 'active'), $form);
+check(!isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Successful mapped submission clears cookie');
+unset($GLOBALS['asqgfr_cookie_cleared_after_submission']);
+
+$_COOKIE[ASQGFR_COOKIE_NAME] = json_encode($cookie_payload);
+unset($GLOBALS['asqgfr_payload'], $GLOBALS['asqgfr_request_cookie_payload']);
+$mapped_field->inputName = '';
+$mapped_field->inputs = array(array('name' => 'campaign_part'));
+asqgfr_clear_after_submission(array('status' => 'active'), $form);
+check(!isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Input-level dynamic population clears cookie');
+unset($GLOBALS['asqgfr_cookie_cleared_after_submission']);
+$mapped_field->inputName = 'campaign';
+unset($mapped_field->inputs);
+
+$cookie_payload = asqgfr_empty_payload();
+$cookie_payload = asqgfr_add_observation($cookie_payload, 'qs', 'unrelated', 'old');
+$_COOKIE[ASQGFR_COOKIE_NAME] = json_encode($cookie_payload);
+unset($GLOBALS['asqgfr_payload'], $GLOBALS['asqgfr_request_cookie_payload']);
+$_SERVER['QUERY_STRING'] = 'campaign=new';
+$GLOBALS['test_options'] = asqgfr_default_options();
+asqgfr_capture_request();
+asqgfr_clear_after_submission(array('status' => 'active'), $form);
+check(isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Submission request query alone does not trigger clearing');
+
+$cookie_payload = asqgfr_empty_payload();
+$cookie_payload = asqgfr_add_observation($cookie_payload, 'qs', 'campaign', 'old');
+$_COOKIE[ASQGFR_COOKIE_NAME] = json_encode($cookie_payload);
+unset($GLOBALS['asqgfr_payload'], $GLOBALS['asqgfr_request_cookie_payload']);
+asqgfr_capture_request();
+asqgfr_clear_after_submission(array('status' => 'active'), $form);
+check(!isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Successful mapped submission clears original cookie after request capture');
+asqgfr_capture_request();
+check(!isset($_COOKIE[ASQGFR_COOKIE_NAME]), 'Capture cannot recreate cookie after successful mapped submission');
 
 echo "All relay behaviour checks passed.\n";

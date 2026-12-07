@@ -84,6 +84,7 @@ function asqgfr_render_settings_page(): void
             <p><a href="<?php echo esc_url(admin_url('admin-ajax.php?action=asqgfr_view')); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open cookie viewer', 'as-qs-gf-relay'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'as-qs-gf-relay'); ?></span></a></p>
             <h2><?php esc_html_e('Gravity Forms labels', 'as-qs-gf-relay'); ?></h2>
             <p><?php esc_html_e('Enable “Allow field to be populated dynamically” and set a Parameter Name. Set the Admin Field Label to qs_value_1 for the first ?value=, or qs_value_0 for the latest. For the referrer, use server_http_referer_1 or server_http_referer_0.', 'as-qs-gf-relay'); ?></p>
+            <p><?php esc_html_e('A successful non-spam submission clears the visitor cookie when the submitted form uses a stored relay value.', 'as-qs-gf-relay'); ?></p>
             <p><?php esc_html_e('The cookie lasts 90 days and also stores the last 20 frontend page IDs and visit dates. Older visits and middle attribute observations are removed as it fills; if too many distinct names remain, the oldest name is removed. Exclude cached form pages so Gravity Forms can read the cookie on each visit.', 'as-qs-gf-relay'); ?></p>
             <?php submit_button(__('Save settings', 'as-qs-gf-relay')); ?>
         </form>

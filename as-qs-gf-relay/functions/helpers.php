@@ -25,7 +25,7 @@ function asqgfr_clear_cookie(): bool
     if (headers_sent() || !setcookie(ASQGFR_COOKIE_NAME, '', asqgfr_cookie_options(time() - DAY_IN_SECONDS))) {
         return false;
     }
-    unset($_COOKIE[ASQGFR_COOKIE_NAME], $GLOBALS['asqgfr_payload'], $GLOBALS['asqgfr_cookie_needs_reset']);
+    unset($_COOKIE[ASQGFR_COOKIE_NAME], $GLOBALS['asqgfr_payload'], $GLOBALS['asqgfr_cookie_needs_reset'], $GLOBALS['asqgfr_request_cookie_payload']);
     return true;
 }
 
