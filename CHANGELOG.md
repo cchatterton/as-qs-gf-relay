@@ -2,6 +2,11 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.7 - 2026-12-07
+
+- Show First / Last, Key, and Value in three columns; click a key or value to copy it.
+- Use one consistent 14px font across the cookie viewer.
+
 ## 0.1.6 - 2026-12-07
 
 - Show first and latest keys and values as readable two-column rows, with a copy button for each Gravity Forms key.

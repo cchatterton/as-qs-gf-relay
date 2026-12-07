@@ -12,6 +12,7 @@ function esc_html__($value, $domain) { return htmlspecialchars($value, ENT_QUOTE
 function esc_html_e($value, $domain) { echo esc_html__($value, $domain); }
 function esc_html($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function esc_attr($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
+function esc_attr_e($value, $domain) { echo esc_attr($value); }
 function esc_url($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function esc_js($value) { return addslashes($value); }
 function admin_url($path) { return 'https://example.test/wp-admin/' . $path; }
@@ -35,17 +36,18 @@ $_COOKIE[ASQGFR_COOKIE_NAME] = json_encode(array('version' => 3, 'observations' 
 ob_start();
 register_shutdown_function(static function (): void {
     $html = ob_get_clean();
-    if (substr_count($html, '<table>') !== 1 || substr_count($html, '<th scope="col">') !== 2 ||
-        !preg_match('/<code>qs_campaign_1<\/code><button[^>]*data-copy="qs_campaign_1"[^>]*>Copy<\/button>.*?<td>First &amp; Co<\/td>/s', $html) ||
-        !preg_match('/<code>qs_campaign_0<\/code><button[^>]*data-copy="qs_campaign_0"[^>]*>Copy<\/button>.*?<td>Latest<\/td>/s', $html) ||
-        !preg_match('/<code>server_http_referer_1<\/code><button[^>]*data-copy="server_http_referer_1"[^>]*>Copy<\/button>.*?<td>https:\/\/first\.example\/path<\/td>/s', $html) ||
-        !preg_match('/<code>server_http_referer_0<\/code><button[^>]*data-copy="server_http_referer_0"[^>]*>Copy<\/button>.*?<td>https:\/\/latest\.example\/path<\/td>/s', $html) ||
+    if (substr_count($html, '<table>') !== 1 || substr_count($html, '<th scope="col">') !== 3 ||
+        !preg_match('/<th scope="row">First<\/th>\s*<td><button[^>]*data-copy="qs_campaign_1"[^>]*>qs_campaign_1<\/button><\/td>\s*<td><button[^>]*data-copy="First &amp; Co"[^>]*>First &amp; Co<\/button>/s', $html) ||
+        !preg_match('/<th scope="row">Latest<\/th>\s*<td><button[^>]*data-copy="qs_campaign_0"[^>]*>qs_campaign_0<\/button><\/td>\s*<td><button[^>]*data-copy="Latest"[^>]*>Latest<\/button>/s', $html) ||
+        !preg_match('/data-copy="server_http_referer_1"[^>]*>server_http_referer_1<\/button>.*?data-copy="https:\/\/first\.example\/path"[^>]*>https:\/\/first\.example\/path<\/button>/s', $html) ||
+        !preg_match('/data-copy="server_http_referer_0"[^>]*>server_http_referer_0<\/button>.*?data-copy="https:\/\/latest\.example\/path"[^>]*>https:\/\/latest\.example\/path<\/button>/s', $html) ||
         strpos($html, 'In Gravity Forms, enable') === false ||
+        strpos($html, 'font: .875rem/1.5 system-ui') === false ||
         strpos($html, 'Decoded JSON') !== false || strpos($html, 'Pages visited') !== false ||
         strpos($html, 'Clear this browser') === false || strpos($html, 'asqgfr_nonce') === false) {
         fwrite(STDERR, "Anonymous viewer output failed.\n");
         exit(1);
     }
-    echo "Anonymous viewer renders readable key/value rows with copy buttons and clear button.\n";
+    echo "Anonymous viewer renders First/Last, Key, Value with click-to-copy cells.\n";
 });
 asqgfr_render_diagnostics();
