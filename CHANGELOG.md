@@ -2,6 +2,10 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.2 - 2026-12-07
+
+- Add a clear button to the anonymous cookie viewer so a test browser can start a fresh first/latest history.
+
 ## 0.1.1 - 2026-12-07
 
 - Capture only frontend page requests and skip same-site admin referrers.

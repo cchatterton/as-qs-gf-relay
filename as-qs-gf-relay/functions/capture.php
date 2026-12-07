@@ -93,12 +93,6 @@ function asqgfr_capture_request(): void
     if (!is_string($json)) {
         return;
     }
-    setcookie(ASQGFR_COOKIE_NAME, $json, array(
-        'expires' => time() + ASQGFR_COOKIE_TTL,
-        'path' => '/',
-        'secure' => is_ssl(),
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ));
+    setcookie(ASQGFR_COOKIE_NAME, $json, asqgfr_cookie_options(time() + ASQGFR_COOKIE_TTL));
     $_COOKIE[ASQGFR_COOKIE_NAME] = $json;
 }

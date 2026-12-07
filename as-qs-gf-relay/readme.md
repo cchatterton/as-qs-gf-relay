@@ -1,7 +1,7 @@
 # AS QS GF Relay
 
 Author: AlphaSys  
-Version: 0.1.1<br>
+Version: 0.1.2<br>
 Status: Beta
 
 ## Purpose
@@ -14,7 +14,7 @@ Records query-string attributes and selected PHP `$_SERVER` attributes in a firs
 2. Open **Settings → AS QS GF Relay**. Query-string capture and `HTTP_REFERER` capture are on initially. Select any other server attributes needed and save.
 3. In Gravity Forms, enable **Allow field to be populated dynamically** for each destination field and enter a Parameter Name. Set its **Admin Field Label** using the names below.
 4. Exclude pages with these forms from full-page caching. Gravity Forms performs this population in PHP.
-5. To inspect data from an anonymous test browser, enable **Allow visitors to view their own decoded cookie for testing**. Open the **Open cookie viewer** link on that browser, or navigate to `/wp-admin/admin-ajax.php?action=asqgfr_view`. Disable the viewer when testing is finished.
+5. To inspect data from an anonymous test browser, enable **Allow visitors to view their own decoded cookie for testing**. Open the **Open cookie viewer** link on that browser, or navigate to `/wp-admin/admin-ajax.php?action=asqgfr_view`. The viewer can clear that browser's cookie and start a fresh first/latest history. Disable the viewer when testing is finished.
 
 | Admin Field Label | Value |
 | --- | --- |
@@ -35,7 +35,7 @@ The cookie is capped at 40 observations and about 3.5 KB encoded. Trimming remov
 
 Server choices are `HTTP_REFERER`, `REQUEST_URI`, `HTTP_USER_AGENT`, `HTTP_ACCEPT_LANGUAGE`, and `REMOTE_ADDR`. Referrer can contain a query string; IP and browser data may be personal data. Site administrators should enable only the data they need and align their privacy notice and consent setup with their site requirements. Disabling a capture source stops future observations; previously captured values remain until the cookie expires or is cleared by the visitor.
 
-The optional public viewer shows only the cookie sent by the requesting browser. It uses no login, sends no external requests and returns a no-store response from WordPress's uncached AJAX endpoint. The viewer contains plain-language setup instructions and ready-to-copy Admin Field Labels with first/latest values. It is disabled by default and should be enabled only for testing.
+The optional public viewer shows only the cookie sent by the requesting browser. It uses no login, sends no external requests and returns a no-store response from WordPress's uncached AJAX endpoint. The viewer contains plain-language setup instructions and ready-to-copy Admin Field Labels with first/latest values. A nonce-protected clear button removes only that browser's relay cookie after confirmation. The viewer is disabled by default and should be enabled only for testing.
 
 ## Compatibility
 

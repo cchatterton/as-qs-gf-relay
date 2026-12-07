@@ -11,6 +11,10 @@ function __($value, $domain) { return $value; }
 function esc_html__($value, $domain) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function esc_html_e($value, $domain) { echo esc_html__($value, $domain); }
 function esc_html($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
+function esc_url($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
+function esc_js($value) { return addslashes($value); }
+function admin_url($path) { return 'https://example.test/wp-admin/' . $path; }
+function wp_nonce_field($action, $name) { echo '<input type="hidden" name="' . $name . '" value="test-nonce">'; }
 function language_attributes() { echo 'lang="en"'; }
 function nocache_headers() {}
 function wp_die($message) { throw new RuntimeException($message); }
@@ -29,7 +33,8 @@ register_shutdown_function(static function (): void {
     $html = ob_get_clean();
     if (strpos($html, 'qs_campaign_1') === false || strpos($html, 'qs_campaign_0') === false ||
         strpos($html, 'First &amp; Co') === false || strpos($html, 'Latest') === false ||
-        strpos($html, 'enable') === false || strpos($html, '&quot;observations&quot;') === false) {
+        strpos($html, 'enable') === false || strpos($html, '&quot;observations&quot;') === false ||
+        strpos($html, 'Clear this browser') === false || strpos($html, 'asqgfr_nonce') === false) {
         fwrite(STDERR, "Anonymous viewer output failed.\n");
         exit(1);
     }

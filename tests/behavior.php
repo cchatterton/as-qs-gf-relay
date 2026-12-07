@@ -1,6 +1,7 @@
 <?php
 define('ABSPATH', __DIR__);
 define('ASQGFR_COOKIE_NAME', 'as_qs_gf_relay');
+define('DAY_IN_SECONDS', 86400);
 define('ASQGFR_COOKIE_TTL', 90 * 86400);
 function sanitize_text_field($value) { return trim(strip_tags($value)); }
 function sanitize_key($value) { return strtolower(preg_replace('/[^a-z0-9_\-]/i', '', $value)); }
@@ -87,5 +88,6 @@ unset($_SERVER['HTTP_REFERER']);
 asqgfr_capture_request();
 $payload = asqgfr_read_payload();
 check($payload['version'] === 2 && $payload['observations'] === array(), 'Old mixed-history cookie reset');
+check(asqgfr_clear_cookie() && !isset($_COOKIE[ASQGFR_COOKIE_NAME]) && asqgfr_read_payload()['observations'] === array(), 'Clear action removes this browser cookie and in-request payload');
 
 echo "All relay behaviour checks passed.\n";

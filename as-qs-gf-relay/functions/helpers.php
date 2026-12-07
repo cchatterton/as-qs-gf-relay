@@ -9,6 +9,26 @@ function asqgfr_empty_payload(): array
     return array('version' => 2, 'observations' => array());
 }
 
+function asqgfr_cookie_options(int $expires): array
+{
+    return array(
+        'expires' => $expires,
+        'path' => '/',
+        'secure' => is_ssl(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    );
+}
+
+function asqgfr_clear_cookie(): bool
+{
+    if (headers_sent() || !setcookie(ASQGFR_COOKIE_NAME, '', asqgfr_cookie_options(time() - DAY_IN_SECONDS))) {
+        return false;
+    }
+    unset($_COOKIE[ASQGFR_COOKIE_NAME], $GLOBALS['asqgfr_payload'], $GLOBALS['asqgfr_cookie_needs_reset']);
+    return true;
+}
+
 function asqgfr_clean_key($key): string
 {
     if (!is_string($key)) {

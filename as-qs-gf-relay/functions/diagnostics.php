@@ -35,6 +35,19 @@ function asqgfr_render_diagnostics(): void
         );
     }
 
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['asqgfr_clear'])) {
+        check_ajax_referer('asqgfr_clear_cookie', 'asqgfr_nonce');
+        if (!asqgfr_clear_cookie()) {
+            wp_die(
+                esc_html__('The cookie could not be cleared. Please try again.', 'as-qs-gf-relay'),
+                esc_html__('AS QS GF Relay', 'as-qs-gf-relay'),
+                array('response' => 500)
+            );
+        }
+        wp_safe_redirect(admin_url('admin-ajax.php?action=asqgfr_view&cleared=1'));
+        exit;
+    }
+
     $payload = asqgfr_read_payload();
     $rows = asqgfr_diagnostic_rows($payload);
     $json = wp_json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -63,8 +76,15 @@ function asqgfr_render_diagnostics(): void
         <p><?php esc_html_e('This page shows only the cookie sent by this browser. Visit frontend pages to collect values, then refresh this page. Admin pages, REST requests, and editor previews are not tracked.', 'as-qs-gf-relay'); ?></p>
         <p><?php esc_html_e('The viewer URL uses WordPress admin-ajax.php so it works without a login and avoids page caching. Opening this viewer does not add an observation.', 'as-qs-gf-relay'); ?></p>
         <p><?php esc_html_e('In Gravity Forms, enable “Allow field to be populated dynamically” and enter a Parameter Name. Copy a label below into the field’s Admin Field Label. The _1 label uses the first value; _0 uses the latest.', 'as-qs-gf-relay'); ?></p>
+        <?php if (isset($_GET['cleared']) && is_scalar($_GET['cleared']) && (string) wp_unslash($_GET['cleared']) === '1') : ?>
+            <p role="status"><?php esc_html_e('This browser’s relay cookie was cleared.', 'as-qs-gf-relay'); ?></p>
+        <?php endif; ?>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-ajax.php?action=asqgfr_view')); ?>" onsubmit="return confirm('<?php echo esc_js(__('Clear this browser’s relay cookie and its first and latest values?', 'as-qs-gf-relay')); ?>');">
+            <?php wp_nonce_field('asqgfr_clear_cookie', 'asqgfr_nonce'); ?>
+            <button type="submit" name="asqgfr_clear" value="1"><?php esc_html_e('Clear this browser’s cookie', 'as-qs-gf-relay'); ?></button>
+        </form>
         <?php if (!$rows) : ?>
-            <p><?php esc_html_e('No frontend observations are stored for this browser yet. Older cookie data was discarded when frontend-only capture was introduced.', 'as-qs-gf-relay'); ?></p>
+            <p><?php esc_html_e('No frontend observations are stored for this browser. Visit a frontend page, then refresh this viewer.', 'as-qs-gf-relay'); ?></p>
         <?php else : ?>
             <div class="asqgfr-scroll">
                 <table>
