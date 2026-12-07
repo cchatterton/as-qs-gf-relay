@@ -29,6 +29,95 @@ function asqgfr_clear_cookie(): bool
     return true;
 }
 
+function asqgfr_empty_history(): array
+{
+    return array('version' => 1, 'visits' => array());
+}
+
+function asqgfr_history_visit(int $post_id, int $visited_at): array
+{
+    $post = get_post($post_id);
+    return array(
+        'id' => $post_id,
+        'type' => is_object($post) ? sanitize_key((string) ($post->post_type ?? '')) : '',
+        'name' => is_object($post) ? asqgfr_clean_value((string) ($post->post_name ?? '')) : '',
+        't' => $visited_at,
+    );
+}
+
+function asqgfr_read_history(): array
+{
+    if (isset($GLOBALS['asqgfr_history'])) {
+        return $GLOBALS['asqgfr_history'];
+    }
+
+    $raw = isset($_COOKIE[ASQGFR_HISTORY_COOKIE_NAME]) && is_string($_COOKIE[ASQGFR_HISTORY_COOKIE_NAME])
+        ? wp_unslash($_COOKIE[ASQGFR_HISTORY_COOKIE_NAME]) : '';
+    $decoded = $raw !== '' ? json_decode($raw, true) : null;
+    $history = asqgfr_empty_history();
+    if (is_array($decoded) && ($decoded['version'] ?? null) === 1 && is_array($decoded['visits'] ?? null)) {
+        foreach (array_slice($decoded['visits'], -20) as $visit) {
+            if (!is_array($visit) || !is_numeric($visit['id'] ?? null) || !is_numeric($visit['t'] ?? null)) {
+                continue;
+            }
+            $id = (int) $visit['id'];
+            $time = (int) $visit['t'];
+            if ($id > 0 && $time > 0) {
+                $history['visits'][] = array(
+                    'id' => $id,
+                    'type' => sanitize_key((string) ($visit['type'] ?? '')),
+                    'name' => asqgfr_clean_value((string) ($visit['name'] ?? '')),
+                    't' => $time,
+                );
+            }
+        }
+        return $GLOBALS['asqgfr_history'] = $history;
+    }
+
+    // Earlier releases kept page IDs and dates in the relay cookie.
+    foreach (asqgfr_read_payload()['visits'] as $visit) {
+        $history['visits'][] = asqgfr_history_visit($visit['page_id'], $visit['visited_at']);
+    }
+    return $GLOBALS['asqgfr_history'] = $history;
+}
+
+function asqgfr_fit_history(array $history): array
+{
+    $history['visits'] = array_slice($history['visits'], -20);
+    while ($history['visits'] && asqgfr_encoded_size($history) > 3500) {
+        array_shift($history['visits']);
+    }
+    return $history;
+}
+
+function asqgfr_write_history(array $history): bool
+{
+    if (headers_sent()) {
+        return false;
+    }
+    $history = asqgfr_fit_history($history);
+    $json = wp_json_encode($history);
+    if (!is_string($json) || !setcookie(ASQGFR_HISTORY_COOKIE_NAME, $json, asqgfr_cookie_options(time() + ASQGFR_COOKIE_TTL))) {
+        return false;
+    }
+    $GLOBALS['asqgfr_history'] = $history;
+    $_COOKIE[ASQGFR_HISTORY_COOKIE_NAME] = $json;
+    return true;
+}
+
+function asqgfr_clear_all_cookies(): bool
+{
+    if (headers_sent()) {
+        return false;
+    }
+    $relay_cleared = asqgfr_clear_cookie();
+    $history_cleared = setcookie(ASQGFR_HISTORY_COOKIE_NAME, '', asqgfr_cookie_options(time() - DAY_IN_SECONDS));
+    if ($history_cleared) {
+        unset($_COOKIE[ASQGFR_HISTORY_COOKIE_NAME], $GLOBALS['asqgfr_history']);
+    }
+    return $relay_cleared && $history_cleared;
+}
+
 function asqgfr_clean_key($key): string
 {
     if (!is_string($key)) {
@@ -89,12 +178,6 @@ function asqgfr_read_payload(): array
             }
         }
     }
-    return $payload;
-}
-
-function asqgfr_add_visit(array $payload, int $page_id): array
-{
-    $payload['visits'][] = array('page_id' => $page_id, 'visited_at' => time());
     return $payload;
 }
 

@@ -2,6 +2,12 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.11 - 2026-12-07
+
+- Show a second cookie viewer table with Post ID, Post Type, and Post Name using the same column widths as the mapping table.
+- Keep page history in a separate cookie so Gravity Forms submission clears relay values without clearing visited posts.
+- Migrate page visits stored by earlier releases and let the viewer clear both cookies explicitly.
+
 ## 0.1.10 - 2026-12-07
 
 - Clear the visitor cookie after a successful non-spam Gravity Forms submission when the submitted form has an enabled relay mapping with a stored value.

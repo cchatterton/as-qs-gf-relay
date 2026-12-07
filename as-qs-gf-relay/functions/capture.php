@@ -84,8 +84,12 @@ function asqgfr_capture_request(): void
     if (is_singular()) {
         $page_id = get_queried_object_id();
         if ($page_id > 0) {
-            $payload = asqgfr_add_visit($payload, $page_id);
-            $changed = true;
+            $history = asqgfr_read_history();
+            $history['visits'][] = asqgfr_history_visit($page_id, time());
+            if (asqgfr_write_history($history) && $payload['visits']) {
+                $payload['visits'] = array();
+                $changed = true;
+            }
         }
     }
 

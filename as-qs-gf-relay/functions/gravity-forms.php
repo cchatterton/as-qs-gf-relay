@@ -63,6 +63,10 @@ function asqgfr_clear_after_submission($entry, $form): void
         }
         $found = asqgfr_cookie_value_for_field($field, $payload);
         if ($found !== null && $found !== '') {
+            $history = asqgfr_read_history();
+            if ($history['visits'] && !asqgfr_write_history($history)) {
+                return;
+            }
             if (asqgfr_clear_cookie()) {
                 $GLOBALS['asqgfr_cookie_cleared_after_submission'] = true;
             }

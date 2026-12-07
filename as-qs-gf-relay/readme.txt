@@ -1,7 +1,7 @@
 === AS QS GF Relay ===
 Tags: gravity-forms, attribution, query-string, forms
 Requires at least: 7.0
-Stable tag: 0.1.10
+Stable tag: 0.1.11
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ Captures request attributes in a cookie and populates Gravity Forms fields from 
 
 AS QS GF Relay captures query-string attributes and selected server attributes in a first-party visitor cookie. Gravity Forms fields with dynamic population enabled can use Admin Field Labels such as qs_value_1 (first ?value=) and qs_value_0 (latest ?value=). Server attributes use labels such as server_http_referer_1 and server_http_referer_0.
 
-After a successful non-spam submission, the cookie is cleared if the submitted form has an enabled relay mapping with a stored value. Other forms and failed submissions leave it in place.
+After a successful non-spam submission, the relay cookie is cleared if the submitted form has an enabled relay mapping with a stored value. A separate page-history cookie keeps the last 20 frontend post visits, including post ID, post type, and post name (slug).
 
 No external service receives the captured data. The cookie is HttpOnly, SameSite=Lax and lasts 90 days after the latest captured request. Site administrators can configure capture under Settings > AS QS GF Relay.
 
@@ -26,6 +26,10 @@ No external service receives the captured data. The cookie is HttpOnly, SameSite
 6. For anonymous testing, enable the cookie viewer in plugin settings and open /wp-admin/admin-ajax.php?action=asqgfr_view on the site.
 
 == Changelog ==
+
+= 0.1.11 =
+* Add a page-history table and keep its cookie when a Gravity Forms submission clears relay values.
+* Migrate earlier page visits and let the viewer clear both cookies.
 
 = 0.1.10 =
 * Clear the visitor cookie after a successful non-spam submission of a form using a stored relay value.

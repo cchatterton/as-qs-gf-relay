@@ -80,12 +80,12 @@ function asqgfr_render_settings_page(): void
                 <input type="checkbox" name="asqgfr_options[public_debug]" value="1" <?php checked(!empty($options['public_debug'])); ?>>
                 <?php esc_html_e('Allow visitors to view their own decoded cookie for testing', 'as-qs-gf-relay'); ?>
             </label>
-            <p class="description"><?php esc_html_e('When enabled, the viewer works without a WordPress login. Each browser sees only its own cookie. Disable it after testing.', 'as-qs-gf-relay'); ?></p>
+            <p class="description"><?php esc_html_e('When enabled, the viewer works without a WordPress login. Each browser sees only its own relay and page-history cookies. Disable it after testing.', 'as-qs-gf-relay'); ?></p>
             <p><a href="<?php echo esc_url(admin_url('admin-ajax.php?action=asqgfr_view')); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open cookie viewer', 'as-qs-gf-relay'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'as-qs-gf-relay'); ?></span></a></p>
             <h2><?php esc_html_e('Gravity Forms labels', 'as-qs-gf-relay'); ?></h2>
             <p><?php esc_html_e('Enable “Allow field to be populated dynamically” and set a Parameter Name. Set the Admin Field Label to qs_value_1 for the first ?value=, or qs_value_0 for the latest. For the referrer, use server_http_referer_1 or server_http_referer_0.', 'as-qs-gf-relay'); ?></p>
-            <p><?php esc_html_e('A successful non-spam submission clears the visitor cookie when the submitted form uses a stored relay value.', 'as-qs-gf-relay'); ?></p>
-            <p><?php esc_html_e('The cookie lasts 90 days and also stores the last 20 frontend page IDs and visit dates. Older visits and middle attribute observations are removed as it fills; if too many distinct names remain, the oldest name is removed. Exclude cached form pages so Gravity Forms can read the cookie on each visit.', 'as-qs-gf-relay'); ?></p>
+            <p><?php esc_html_e('A successful non-spam submission clears the relay cookie when the submitted form uses a stored relay value. Page history stays in its separate cookie.', 'as-qs-gf-relay'); ?></p>
+            <p><?php esc_html_e('Both cookies last 90 days after their latest captured activity. The relay cookie keeps first and latest attribute values; the history cookie keeps up to 20 frontend post IDs, types, names, and visit times. Exclude cached form pages so Gravity Forms can read the relay cookie on each visit.', 'as-qs-gf-relay'); ?></p>
             <?php submit_button(__('Save settings', 'as-qs-gf-relay')); ?>
         </form>
     </div>

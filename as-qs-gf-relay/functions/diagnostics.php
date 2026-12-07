@@ -37,7 +37,7 @@ function asqgfr_render_diagnostics(): void
 
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['asqgfr_clear'])) {
         check_ajax_referer('asqgfr_clear_cookie', 'asqgfr_nonce');
-        if (!asqgfr_clear_cookie()) {
+        if (!asqgfr_clear_all_cookies()) {
             wp_die(
                 esc_html__('The cookie could not be cleared. Please try again.', 'as-qs-gf-relay'),
                 esc_html__('AS QS GF Relay', 'as-qs-gf-relay'),
@@ -49,6 +49,7 @@ function asqgfr_render_diagnostics(): void
     }
 
     $rows = asqgfr_diagnostic_rows(asqgfr_read_payload());
+    $history = asqgfr_read_history();
     nocache_headers();
     header('Content-Type: text/html; charset=UTF-8');
     header('X-Content-Type-Options: nosniff');
@@ -62,8 +63,9 @@ function asqgfr_render_diagnostics(): void
         <title><?php esc_html_e('AS QS GF Relay cookie viewer', 'as-qs-gf-relay'); ?></title>
         <style>
             body { max-width: 70rem; margin: 2rem auto; padding: 0 1rem; font: .875rem/1.5 system-ui, sans-serif; color: #1d2327; }
-            h1, p, table, th, td, button { font: inherit; }
+            h1, h2, p, table, th, td, button { font: inherit; }
             h1 { margin: 0 0 1.5rem; font-weight: 700; }
+            h2 { margin: 1.5rem 0 .75rem; font-weight: 700; }
             form { margin: 1.5rem 0; }
             table { width: 100%; border-collapse: collapse; table-layout: fixed; }
             th, td { padding: .75rem; border: .0625rem solid #d3d8dc; text-align: left; vertical-align: top; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -84,15 +86,16 @@ function asqgfr_render_diagnostics(): void
                 th, td { border: 0; padding: .5rem .75rem; }
                 th { padding-bottom: .15rem; }
                 td { padding-top: .15rem; }
+                .asqgfr-history td::before { content: attr(data-label) ": "; font-weight: 700; }
             }
         </style>
     </head>
     <body>
         <h1><?php esc_html_e('AS QS GF Relay cookie viewer', 'as-qs-gf-relay'); ?></h1>
         <p><?php esc_html_e('In Gravity Forms, enable “Allow field to be populated dynamically” and enter a Parameter Name. Copy a label below into the field’s Admin Field Label. The _1 label uses the first value; _0 uses the latest.', 'as-qs-gf-relay'); ?></p>
-        <form method="post" action="<?php echo esc_url(admin_url('admin-ajax.php?action=asqgfr_view')); ?>" onsubmit="return confirm('<?php echo esc_js(__('Clear this browser’s relay cookie and its first and latest values?', 'as-qs-gf-relay')); ?>');">
+        <form method="post" action="<?php echo esc_url(admin_url('admin-ajax.php?action=asqgfr_view')); ?>" onsubmit="return confirm('<?php echo esc_js(__('Clear this browser’s relay values and page history?', 'as-qs-gf-relay')); ?>');">
             <?php wp_nonce_field('asqgfr_clear_cookie', 'asqgfr_nonce'); ?>
-            <button type="submit" name="asqgfr_clear" value="1"><?php esc_html_e('Clear this browser’s cookie', 'as-qs-gf-relay'); ?></button>
+            <button type="submit" name="asqgfr_clear" value="1"><?php esc_html_e('Clear this browser’s cookies', 'as-qs-gf-relay'); ?></button>
         </form>
         <table>
             <colgroup><col style="width: 14%"><col style="width: 32%"><col style="width: 54%"></colgroup>
@@ -122,6 +125,27 @@ function asqgfr_render_diagnostics(): void
                         </tr>
                 </tbody>
             <?php endif; ?>
+        </table>
+        <h2><?php esc_html_e('Page history', 'as-qs-gf-relay'); ?></h2>
+        <table class="asqgfr-history">
+            <colgroup><col style="width: 14%"><col style="width: 32%"><col style="width: 54%"></colgroup>
+            <thead><tr>
+                <th scope="col"><?php esc_html_e('Post ID', 'as-qs-gf-relay'); ?></th>
+                <th scope="col"><?php esc_html_e('Post Type', 'as-qs-gf-relay'); ?></th>
+                <th scope="col"><?php esc_html_e('Post Name', 'as-qs-gf-relay'); ?></th>
+            </tr></thead>
+            <tbody>
+                <?php foreach (array_reverse($history['visits']) as $visit) : ?>
+                    <tr>
+                        <td data-label="<?php esc_attr_e('Post ID', 'as-qs-gf-relay'); ?>"><?php echo esc_html((string) $visit['id']); ?></td>
+                        <td data-label="<?php esc_attr_e('Post Type', 'as-qs-gf-relay'); ?>" title="<?php echo esc_attr($visit['type']); ?>"><?php echo esc_html($visit['type']); ?></td>
+                        <td data-label="<?php esc_attr_e('Post Name', 'as-qs-gf-relay'); ?>" title="<?php echo esc_attr($visit['name']); ?>"><?php echo esc_html($visit['name']); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php if (!$history['visits']) : ?>
+                    <tr><td colspan="3"><?php esc_html_e('No page visits recorded in this browser.', 'as-qs-gf-relay'); ?></td></tr>
+                <?php endif; ?>
+            </tbody>
         </table>
         <div class="asqgfr-copy-status" role="status" aria-live="polite"></div>
         <script>
