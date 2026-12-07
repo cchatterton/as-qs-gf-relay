@@ -31,13 +31,13 @@ $_COOKIE[ASQGFR_COOKIE_NAME] = json_encode(array('version' => 2, 'observations' 
 ob_start();
 register_shutdown_function(static function (): void {
     $html = ob_get_clean();
-    if (strpos($html, 'qs_campaign_1') === false || strpos($html, 'qs_campaign_0') === false ||
-        strpos($html, 'First &amp; Co') === false || strpos($html, 'Latest') === false ||
+    if (substr_count($html, '<th scope="col">') !== 4 ||
+        !preg_match('/<th scope="row"><code>qs_campaign_1<\/code><\/th>\s*<td>First &amp; Co<\/td>\s*<td><code>qs_campaign_0<\/code><\/td>\s*<td>Latest<\/td>/s', $html) ||
         strpos($html, 'enable') === false || strpos($html, '&quot;observations&quot;') === false ||
         strpos($html, 'Clear this browser') === false || strpos($html, 'asqgfr_nonce') === false) {
         fwrite(STDERR, "Anonymous viewer output failed.\n");
         exit(1);
     }
-    echo "Anonymous viewer renders labels, values, instructions, and decoded JSON.\n";
+    echo "Anonymous viewer renders four columns, instructions, and decoded JSON.\n";
 });
 asqgfr_render_diagnostics();

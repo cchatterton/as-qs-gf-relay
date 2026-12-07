@@ -64,7 +64,7 @@ function asqgfr_render_diagnostics(): void
         <title><?php esc_html_e('AS QS GF Relay cookie viewer', 'as-qs-gf-relay'); ?></title>
         <style>
             body { max-width: 64rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.5; }
-            table { width: 100%; border-collapse: collapse; }
+            table { width: 100%; min-width: 44rem; border-collapse: collapse; }
             th, td { padding: .5rem; border: .0625rem solid #ccc; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
             code, pre { overflow-wrap: anywhere; white-space: pre-wrap; }
             pre { padding: 1rem; background: #f5f5f5; }
@@ -90,16 +90,18 @@ function asqgfr_render_diagnostics(): void
                 <table>
                     <caption><?php esc_html_e('Gravity Forms labels and values', 'as-qs-gf-relay'); ?></caption>
                     <thead><tr>
-                        <th scope="col"><?php esc_html_e('Source and key', 'as-qs-gf-relay'); ?></th>
-                        <th scope="col"><?php esc_html_e('First', 'as-qs-gf-relay'); ?></th>
-                        <th scope="col"><?php esc_html_e('Latest', 'as-qs-gf-relay'); ?></th>
+                        <th scope="col"><?php esc_html_e('First (_1) key', 'as-qs-gf-relay'); ?></th>
+                        <th scope="col"><?php esc_html_e('First (_1) value', 'as-qs-gf-relay'); ?></th>
+                        <th scope="col"><?php esc_html_e('Latest (_0) key', 'as-qs-gf-relay'); ?></th>
+                        <th scope="col"><?php esc_html_e('Latest (_0) value', 'as-qs-gf-relay'); ?></th>
                     </tr></thead>
                     <tbody>
                         <?php foreach ($rows as $row) : ?>
                             <tr>
-                                <th scope="row"><?php echo esc_html($row['source'] . ': ' . $row['key']); ?></th>
-                                <td><code><?php echo esc_html($row['first_label']); ?></code><br><?php echo esc_html($row['first_value']); ?></td>
-                                <td><code><?php echo esc_html($row['latest_label']); ?></code><br><?php echo esc_html($row['latest_value']); ?></td>
+                                <th scope="row"><code><?php echo esc_html($row['first_label']); ?></code></th>
+                                <td><?php echo esc_html($row['first_value']); ?></td>
+                                <td><code><?php echo esc_html($row['latest_label']); ?></code></td>
+                                <td><?php echo esc_html($row['latest_value']); ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

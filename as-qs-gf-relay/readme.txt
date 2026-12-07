@@ -1,7 +1,7 @@
 === AS QS GF Relay ===
 Tags: gravity-forms, attribution, query-string, forms
 Requires at least: 7.0
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -24,6 +24,9 @@ No external service receives the captured data. The cookie is HttpOnly, SameSite
 6. For anonymous testing, enable the cookie viewer in plugin settings and open /wp-admin/admin-ajax.php?action=asqgfr_view on the site.
 
 == Changelog ==
+
+= 0.1.3 =
+* Show first and latest Gravity Forms keys and values in four separate viewer columns.
 
 = 0.1.2 =
 * Add a clear button to the anonymous cookie viewer for resetting that browser's relay history.

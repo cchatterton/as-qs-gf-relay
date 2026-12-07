@@ -1,7 +1,7 @@
 # AS QS GF Relay
 
 Author: AlphaSys  
-Version: 0.1.2<br>
+Version: 0.1.3<br>
 Status: Beta
 
 ## Purpose
@@ -35,7 +35,7 @@ The cookie is capped at 40 observations and about 3.5 KB encoded. Trimming remov
 
 Server choices are `HTTP_REFERER`, `REQUEST_URI`, `HTTP_USER_AGENT`, `HTTP_ACCEPT_LANGUAGE`, and `REMOTE_ADDR`. Referrer can contain a query string; IP and browser data may be personal data. Site administrators should enable only the data they need and align their privacy notice and consent setup with their site requirements. Disabling a capture source stops future observations; previously captured values remain until the cookie expires or is cleared by the visitor.
 
-The optional public viewer shows only the cookie sent by the requesting browser. It uses no login, sends no external requests and returns a no-store response from WordPress's uncached AJAX endpoint. The viewer contains plain-language setup instructions and ready-to-copy Admin Field Labels with first/latest values. A nonce-protected clear button removes only that browser's relay cookie after confirmation. The viewer is disabled by default and should be enabled only for testing.
+The optional public viewer shows only the cookie sent by the requesting browser. It uses no login, sends no external requests and returns a no-store response from WordPress's uncached AJAX endpoint. The viewer contains plain-language setup instructions and a four-column first label, first value, latest label, latest value table for Gravity Forms. A nonce-protected clear button removes only that browser's relay cookie after confirmation. The viewer is disabled by default and should be enabled only for testing.
 
 ## Compatibility
 
