@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AS QS GF Relay
  * Description: Captures selected request attributes and populates Gravity Forms fields from first or latest values.
- * Version: 0.1.4
+ * Version: 0.1.5
  * Requires at least: 7.0
  * Requires PHP: 7.4
  * Update URI: https://github.com/cchatterton/as-qs-gf-relay
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('ASQGFR_VERSION', '0.1.4');
+define('ASQGFR_VERSION', '0.1.5');
 define('ASQGFR_COOKIE_NAME', 'as_qs_gf_relay');
 define('ASQGFR_COOKIE_TTL', 90 * DAY_IN_SECONDS);
 define('ASQGFR_PLUGIN_FILE', __FILE__);

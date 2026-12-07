@@ -2,6 +2,10 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.5 - 2026-12-07
+
+- Simplify the cookie viewer to one four-column Gravity Forms mapping table for query-string and server values, one setup instruction, and the clear-cookie button.
+
 ## 0.1.4 - 2026-12-07
 
 - Show query-string and selected server values, including referrers, in separate first/latest tables on the cookie viewer.

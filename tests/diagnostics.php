@@ -34,19 +34,15 @@ $_COOKIE[ASQGFR_COOKIE_NAME] = json_encode(array('version' => 3, 'observations' 
 ob_start();
 register_shutdown_function(static function (): void {
     $html = ob_get_clean();
-    if (substr_count($html, '<th scope="col">') !== 10 ||
-        strpos($html, '<h2>Query-string attributes</h2>') === false ||
-        strpos($html, '<h2>Server attributes</h2>') === false ||
-        strpos($html, '<h2>Pages visited</h2>') === false ||
-        strpos($html, '<th scope="row">123</th>') === false ||
-        strpos($html, 'Date visited') === false ||
+    if (substr_count($html, '<table>') !== 1 || substr_count($html, '<th scope="col">') !== 4 ||
         !preg_match('/<th scope="row"><code>qs_campaign_1<\/code><\/th>\s*<td>First &amp; Co<\/td>\s*<td><code>qs_campaign_0<\/code><\/td>\s*<td>Latest<\/td>/s', $html) ||
         !preg_match('/<th scope="row"><code>server_http_referer_1<\/code><\/th>\s*<td>https:\/\/first\.example\/path<\/td>\s*<td><code>server_http_referer_0<\/code><\/td>\s*<td>https:\/\/latest\.example\/path<\/td>/s', $html) ||
-        strpos($html, 'enable') === false || strpos($html, '&quot;observations&quot;') === false ||
+        strpos($html, 'In Gravity Forms, enable') === false ||
+        strpos($html, 'Decoded JSON') !== false || strpos($html, 'Pages visited') !== false ||
         strpos($html, 'Clear this browser') === false || strpos($html, 'asqgfr_nonce') === false) {
         fwrite(STDERR, "Anonymous viewer output failed.\n");
         exit(1);
     }
-    echo "Anonymous viewer renders query and server values plus page visit dates.\n";
+    echo "Anonymous viewer renders one query and server mapping table and clear button.\n";
 });
 asqgfr_render_diagnostics();

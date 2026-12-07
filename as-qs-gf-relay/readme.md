@@ -1,7 +1,7 @@
 # AS QS GF Relay
 
 Author: AlphaSys  
-Version: 0.1.4<br>
+Version: 0.1.5<br>
 Status: Beta
 
 ## Purpose
@@ -27,7 +27,7 @@ The prefix is `qs_` or `server_`, followed by the exact query key or the server 
 
 ## Data and limits
 
-The `as_qs_gf_relay` cookie is first-party, `HttpOnly`, `SameSite=Lax`, and expires 90 days after the latest captured request. It stores ordered query-string and selected server observations, plus the page ID and visit date for the last 20 frontend visits to pages and posts with IDs. PHP percent-encodes the JSON in the cookie header; the optional viewer displays decoded, formatted JSON. It does not send data to an external service. It records repeated query keys in URL order and truncates values to 200 characters. Query keys longer than 80 bytes and empty keys are ignored.
+The `as_qs_gf_relay` cookie is first-party, `HttpOnly`, `SameSite=Lax`, and expires 90 days after the latest captured request. It stores ordered query-string and selected server observations, plus the page ID and visit date for the last 20 frontend visits to pages and posts with IDs. PHP percent-encodes the JSON in the cookie header; the optional viewer displays the first and latest attribute values. It does not send data to an external service. It records repeated query keys in URL order and truncates values to 200 characters. Query keys longer than 80 bytes and empty keys are ignored.
 
 Capture runs only for frontend page requests. WordPress admin, REST and editor preview requests are not captured. Same-site `wp-admin` referrers are ignored when a visitor opens a frontend page from the editor. Version 0.1.1 discards earlier cookie history because the plugin cannot identify which old observations came from admin or REST requests.
 
@@ -35,7 +35,7 @@ The cookie is capped at 40 attribute observations, 20 page visits, and about 3.5
 
 Server choices are `HTTP_REFERER`, `REQUEST_URI`, `HTTP_USER_AGENT`, `HTTP_ACCEPT_LANGUAGE`, and `REMOTE_ADDR`. Referrer can contain a query string; IP and browser data may be personal data. Site administrators should enable only the data they need and align their privacy notice and consent setup with their site requirements. Disabling a capture source stops future observations; previously captured values remain until the cookie expires or is cleared by the visitor.
 
-The optional public viewer shows only the cookie sent by the requesting browser. It uses no login, sends no external requests and returns a no-store response from WordPress's uncached AJAX endpoint. The viewer contains separate four-column first/latest tables for query-string and server values, and a list of page IDs with visit dates. A nonce-protected clear button removes only that browser's relay cookie after confirmation. The viewer is disabled by default and should be enabled only for testing.
+The optional public viewer shows only the cookie sent by the requesting browser. It uses no login, sends no external requests and returns a no-store response from WordPress's uncached AJAX endpoint. The viewer contains one four-column first/latest Gravity Forms mapping table for query-string and server values, one setup instruction and a nonce-protected clear button. The viewer is disabled by default and should be enabled only for testing.
 
 ## Compatibility
 
