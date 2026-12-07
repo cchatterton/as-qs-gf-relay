@@ -1,7 +1,7 @@
 === AS QS GF Relay ===
 Tags: gravity-forms, attribution, query-string, forms
 Requires at least: 7.0
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,8 +21,14 @@ No external service receives the captured data. The cookie is HttpOnly, SameSite
 3. Enable dynamic population and enter a Parameter Name on each Gravity Forms destination field.
 4. Set the Admin Field Label to the desired qs_ or server_ name ending in _1 or _0.
 5. Exclude form pages from full-page caching so PHP can populate fields.
+6. For anonymous testing, enable the cookie viewer in plugin settings and open /wp-admin/admin-ajax.php?action=asqgfr_view on the site.
 
 == Changelog ==
+
+= 0.1.1 =
+* Capture only frontend pages, excluding admin, REST and editor previews.
+* Ignore same-site admin referrers and reset older mixed-history cookies.
+* Add an optional anonymous viewer with decoded JSON and copyable Gravity Forms labels.
 
 = 0.1.0 =
 * Initial release with query-string and selected server attribute capture, first/latest lookup, and Gravity Forms population.

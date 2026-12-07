@@ -9,6 +9,7 @@ function asqgfr_default_options(): array
     return array(
         'capture_qs' => 1,
         'server_keys' => array('HTTP_REFERER'),
+        'public_debug' => 0,
     );
 }
 

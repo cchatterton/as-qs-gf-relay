@@ -1,7 +1,7 @@
 # AS QS GF Relay
 
 Author: AlphaSys  
-Version: 0.1.0  
+Version: 0.1.1<br>
 Status: Beta
 
 ## Purpose
@@ -14,6 +14,7 @@ Records query-string attributes and selected PHP `$_SERVER` attributes in a firs
 2. Open **Settings → AS QS GF Relay**. Query-string capture and `HTTP_REFERER` capture are on initially. Select any other server attributes needed and save.
 3. In Gravity Forms, enable **Allow field to be populated dynamically** for each destination field and enter a Parameter Name. Set its **Admin Field Label** using the names below.
 4. Exclude pages with these forms from full-page caching. Gravity Forms performs this population in PHP.
+5. To inspect data from an anonymous test browser, enable **Allow visitors to view their own decoded cookie for testing**. Open the **Open cookie viewer** link on that browser, or navigate to `/wp-admin/admin-ajax.php?action=asqgfr_view`. Disable the viewer when testing is finished.
 
 | Admin Field Label | Value |
 | --- | --- |
@@ -26,11 +27,15 @@ The prefix is `qs_` or `server_`, followed by the exact query key or the server 
 
 ## Data and limits
 
-The `as_qs_gf_relay` cookie is first-party, `HttpOnly`, `SameSite=Lax`, and expires 90 days after the latest captured request. It stores an ordered array of source, key, value and timestamp observations. It does not send data to an external service. It records repeated query keys in URL order and truncates values to 200 characters. Query keys longer than 80 bytes and empty keys are ignored.
+The `as_qs_gf_relay` cookie is first-party, `HttpOnly`, `SameSite=Lax`, and expires 90 days after the latest captured request. It stores an ordered JSON array of source, key, value and timestamp observations. PHP percent-encodes the JSON in the cookie header; the optional viewer displays decoded, formatted JSON. It does not send data to an external service. It records repeated query keys in URL order and truncates values to 200 characters. Query keys longer than 80 bytes and empty keys are ignored.
+
+Capture runs only for frontend page requests. WordPress admin, REST and editor preview requests are not captured. Same-site `wp-admin` referrers are ignored when a visitor opens a frontend page from the editor. Version 0.1.1 discards earlier cookie history because the plugin cannot identify which old observations came from admin or REST requests.
 
 The cookie is capped at 40 observations and about 3.5 KB encoded. Trimming removes middle observations first so the first and latest values for each retained name remain available. If too many different names remain, it removes the oldest name and all its observations. No database tables are created.
 
 Server choices are `HTTP_REFERER`, `REQUEST_URI`, `HTTP_USER_AGENT`, `HTTP_ACCEPT_LANGUAGE`, and `REMOTE_ADDR`. Referrer can contain a query string; IP and browser data may be personal data. Site administrators should enable only the data they need and align their privacy notice and consent setup with their site requirements. Disabling a capture source stops future observations; previously captured values remain until the cookie expires or is cleared by the visitor.
+
+The optional public viewer shows only the cookie sent by the requesting browser. It uses no login, sends no external requests and returns a no-store response from WordPress's uncached AJAX endpoint. The viewer contains plain-language setup instructions and ready-to-copy Admin Field Labels with first/latest values. It is disabled by default and should be enabled only for testing.
 
 ## Compatibility
 

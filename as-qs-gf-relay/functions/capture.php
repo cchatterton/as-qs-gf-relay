@@ -28,16 +28,33 @@ function asqgfr_query_attributes(): array
     return $attributes;
 }
 
+function asqgfr_is_internal_admin_referrer(string $url): bool
+{
+    $host = wp_parse_url($url, PHP_URL_HOST);
+    $admin_host = wp_parse_url(admin_url(), PHP_URL_HOST);
+    $path = wp_parse_url($url, PHP_URL_PATH);
+    $admin_path = wp_parse_url(admin_url(), PHP_URL_PATH);
+
+    if (!is_string($host) || !is_string($admin_host) || strcasecmp($host, $admin_host) !== 0 ||
+        !is_string($path) || !is_string($admin_path)) {
+        return false;
+    }
+
+    $admin_path = rtrim($admin_path, '/');
+    return $path === $admin_path || strpos($path, $admin_path . '/') === 0;
+}
+
 function asqgfr_capture_request(): void
 {
     if (is_admin() || (function_exists('wp_doing_ajax') && wp_doing_ajax()) ||
-        (defined('REST_REQUEST') && REST_REQUEST)) {
+        (defined('REST_REQUEST') && REST_REQUEST) || (function_exists('is_preview') && is_preview()) ||
+        (function_exists('is_feed') && is_feed())) {
         return;
     }
 
     $options = asqgfr_options();
     $payload = asqgfr_read_payload();
-    $changed = false;
+    $changed = !empty($GLOBALS['asqgfr_cookie_needs_reset']);
 
     if (!empty($options['capture_qs'])) {
         foreach (asqgfr_query_attributes() as $attribute) {
@@ -53,6 +70,9 @@ function asqgfr_capture_request(): void
         }
         $value = asqgfr_clean_value(wp_unslash((string) $_SERVER[$key]));
         if ($value === '') {
+            continue;
+        }
+        if ($key === 'HTTP_REFERER' && asqgfr_is_internal_admin_referrer($value)) {
             continue;
         }
         $payload = asqgfr_add_observation($payload, 'server', $key, $value);

@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 
 function asqgfr_empty_payload(): array
 {
-    return array('version' => 1, 'observations' => array());
+    return array('version' => 2, 'observations' => array());
 }
 
 function asqgfr_clean_key($key): string
@@ -35,7 +35,10 @@ function asqgfr_read_payload(): array
     $decoded = $raw !== '' ? json_decode($raw, true) : null;
     $payload = asqgfr_empty_payload();
 
-    if (!is_array($decoded) || ($decoded['version'] ?? null) !== 1 || !is_array($decoded['observations'] ?? null)) {
+    if (!is_array($decoded) || ($decoded['version'] ?? null) !== 2 || !is_array($decoded['observations'] ?? null)) {
+        if ($raw !== '') {
+            $GLOBALS['asqgfr_cookie_needs_reset'] = true;
+        }
         return $payload;
     }
 

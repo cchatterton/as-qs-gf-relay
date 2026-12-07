@@ -1,0 +1,38 @@
+<?php
+/** Anonymous viewer output check without a WordPress installation. */
+define('ABSPATH', __DIR__);
+define('ASQGFR_COOKIE_NAME', 'as_qs_gf_relay');
+function get_option($name, $default) { return array('capture_qs' => 1, 'server_keys' => array(), 'public_debug' => 1); }
+function wp_parse_args($value, $defaults) { return array_merge($defaults, $value); }
+function wp_unslash($value) { return stripslashes($value); }
+function wp_json_encode($value, $flags = 0) { return json_encode($value, $flags); }
+function sanitize_text_field($value) { return trim(strip_tags($value)); }
+function __($value, $domain) { return $value; }
+function esc_html__($value, $domain) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
+function esc_html_e($value, $domain) { echo esc_html__($value, $domain); }
+function esc_html($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
+function language_attributes() { echo 'lang="en"'; }
+function nocache_headers() {}
+function wp_die($message) { throw new RuntimeException($message); }
+
+$base = __DIR__ . '/../as-qs-gf-relay/functions/';
+require $base . 'setup.php';
+require $base . 'helpers.php';
+require $base . 'diagnostics.php';
+$_COOKIE[ASQGFR_COOKIE_NAME] = json_encode(array('version' => 2, 'observations' => array(
+    array('s' => 'qs', 'k' => 'campaign', 'v' => 'First & Co', 't' => 1),
+    array('s' => 'qs', 'k' => 'campaign', 'v' => 'Latest', 't' => 2),
+)));
+
+ob_start();
+register_shutdown_function(static function (): void {
+    $html = ob_get_clean();
+    if (strpos($html, 'qs_campaign_1') === false || strpos($html, 'qs_campaign_0') === false ||
+        strpos($html, 'First &amp; Co') === false || strpos($html, 'Latest') === false ||
+        strpos($html, 'enable') === false || strpos($html, '&quot;observations&quot;') === false) {
+        fwrite(STDERR, "Anonymous viewer output failed.\n");
+        exit(1);
+    }
+    echo "Anonymous viewer renders labels, values, instructions, and decoded JSON.\n";
+});
+asqgfr_render_diagnostics();

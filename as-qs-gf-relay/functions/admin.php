@@ -21,6 +21,7 @@ function asqgfr_sanitize_options($input): array
     return array(
         'capture_qs' => empty($input['capture_qs']) ? 0 : 1,
         'server_keys' => $selected,
+        'public_debug' => empty($input['public_debug']) ? 0 : 1,
     );
 }
 
@@ -74,6 +75,13 @@ function asqgfr_render_settings_page(): void
                 <?php endforeach; ?>
             </fieldset>
             <p class="description"><?php esc_html_e('Referrer is enabled initially. IP address and browser details can be personal data; enable only when needed.', 'as-qs-gf-relay'); ?></p>
+            <h2><?php esc_html_e('Cookie viewer', 'as-qs-gf-relay'); ?></h2>
+            <label>
+                <input type="checkbox" name="asqgfr_options[public_debug]" value="1" <?php checked(!empty($options['public_debug'])); ?>>
+                <?php esc_html_e('Allow visitors to view their own decoded cookie for testing', 'as-qs-gf-relay'); ?>
+            </label>
+            <p class="description"><?php esc_html_e('When enabled, the viewer works without a WordPress login. Each browser sees only its own cookie. Disable it after testing.', 'as-qs-gf-relay'); ?></p>
+            <p><a href="<?php echo esc_url(admin_url('admin-ajax.php?action=asqgfr_view')); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open cookie viewer', 'as-qs-gf-relay'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'as-qs-gf-relay'); ?></span></a></p>
             <h2><?php esc_html_e('Gravity Forms labels', 'as-qs-gf-relay'); ?></h2>
             <p><?php esc_html_e('Enable “Allow field to be populated dynamically” and set a Parameter Name. Set the Admin Field Label to qs_value_1 for the first ?value=, or qs_value_0 for the latest. For the referrer, use server_http_referer_1 or server_http_referer_0.', 'as-qs-gf-relay'); ?></p>
             <p><?php esc_html_e('The cookie lasts 90 days. Older middle observations are removed as it fills; if too many distinct names remain, the oldest name is removed. Exclude cached form pages so Gravity Forms can read the cookie on each visit.', 'as-qs-gf-relay'); ?></p>

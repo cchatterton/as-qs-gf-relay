@@ -9,8 +9,11 @@ function wp_json_encode($value) { return json_encode($value); }
 function wp_parse_args($value, $defaults) { return array_merge($defaults, $value); }
 function get_option($name, $default) { return $GLOBALS['test_options'] ?? $default; }
 function __($value, $domain) { return $value; }
-function is_admin() { return false; }
+function is_admin() { return $GLOBALS['test_is_admin'] ?? false; }
+function is_preview() { return $GLOBALS['test_is_preview'] ?? false; }
 function is_ssl() { return true; }
+function wp_parse_url($url, $part) { return parse_url($url, $part); }
+function admin_url() { return 'https://example.test/wp-admin/'; }
 
 $base = __DIR__ . '/../as-qs-gf-relay/functions/';
 require $base . 'setup.php';
@@ -18,6 +21,7 @@ require $base . 'helpers.php';
 require $base . 'capture.php';
 require $base . 'gravity-forms.php';
 require $base . 'admin.php';
+require $base . 'diagnostics.php';
 
 function check($condition, $message) {
     if (!$condition) { throw new RuntimeException($message); }
@@ -32,6 +36,9 @@ check(count($payload['observations']) === 4, 'Repeated query keys and referrer c
 check(asqgfr_find_value($payload, 'qs', 'value', true) === 'first', 'First query value');
 check(asqgfr_find_value($payload, 'qs', 'value', false) === 'second', 'Latest query value');
 check(asqgfr_find_value($payload, 'server', 'HTTP_REFERER', true) === 'https://example.org/start', 'Referrer');
+$rows = asqgfr_diagnostic_rows($payload);
+check($rows[0]['first_label'] === 'qs_value_1' && $rows[0]['latest_label'] === 'qs_value_0', 'Copyable query labels');
+check($rows[0]['first_value'] === 'first' && $rows[0]['latest_value'] === 'second', 'Readable first/latest values');
 
 $field = (object) array('allowsPrepopulate' => true, 'adminLabel' => 'qs_value_1');
 check(asqgfr_populate_field('fallback', $field, 'anything') === 'first', 'Gravity Forms first');
@@ -41,6 +48,23 @@ $field->adminLabel = 'server_http_referer_0';
 check(asqgfr_populate_field('fallback', $field, 'anything') === 'https://example.org/start', 'Gravity Forms server');
 $field->allowsPrepopulate = false;
 check(asqgfr_populate_field('fallback', $field, 'anything') === 'fallback', 'Disabled population');
+
+$_SERVER['QUERY_STRING'] = 'value=third';
+$_SERVER['HTTP_REFERER'] = 'https://example.test/wp-admin/site-editor.php?p=pattern';
+asqgfr_capture_request();
+$payload = asqgfr_read_payload();
+check(asqgfr_find_value($payload, 'qs', 'value', false) === 'third', 'Frontend query still captured');
+check(asqgfr_find_value($payload, 'server', 'HTTP_REFERER', false) === 'https://example.org/start', 'Internal admin referrer excluded');
+
+$count = count($payload['observations']);
+$GLOBALS['test_is_admin'] = true;
+asqgfr_capture_request();
+check(count(asqgfr_read_payload()['observations']) === $count, 'Admin request excluded');
+$GLOBALS['test_is_admin'] = false;
+$GLOBALS['test_is_preview'] = true;
+asqgfr_capture_request();
+check(count(asqgfr_read_payload()['observations']) === $count, 'Editor preview excluded');
+$GLOBALS['test_is_preview'] = false;
 
 $payload = asqgfr_empty_payload();
 for ($i = 0; $i < 100; $i++) {
@@ -54,5 +78,14 @@ check(asqgfr_find_value($payload, 'qs', 'value', false) === '99', 'Latest value 
 $options = asqgfr_sanitize_options(array('server_keys' => array('REMOTE_ADDR', 'HTTP_AUTHORIZATION', array('bad'))));
 check($options['server_keys'] === array('REMOTE_ADDR'), 'Server allowlist');
 check($options['capture_qs'] === 0, 'Unchecked query capture');
+check($options['public_debug'] === 0, 'Public viewer disabled unless selected');
+
+unset($GLOBALS['asqgfr_payload']);
+$_COOKIE[ASQGFR_COOKIE_NAME] = json_encode(array('version' => 1, 'observations' => array(array('s' => 'qs', 'k' => 'context', 'v' => 'edit', 't' => time()))));
+$_SERVER['QUERY_STRING'] = '';
+unset($_SERVER['HTTP_REFERER']);
+asqgfr_capture_request();
+$payload = asqgfr_read_payload();
+check($payload['version'] === 2 && $payload['observations'] === array(), 'Old mixed-history cookie reset');
 
 echo "All relay behaviour checks passed.\n";

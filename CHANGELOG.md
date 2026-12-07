@@ -2,6 +2,12 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.1 - 2026-12-07
+
+- Capture only frontend page requests and skip same-site admin referrers.
+- Reset earlier cookie history that could contain admin or REST observations.
+- Add an optional anonymous cookie viewer with readable JSON and Gravity Forms label mapping.
+
 ## 0.1.0 - 2026-11-30
 
 - Added ordered query-string and selected server attribute capture in a first-party cookie.
