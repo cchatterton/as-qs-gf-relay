@@ -61,11 +61,28 @@ function asqgfr_render_diagnostics(): void
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title><?php esc_html_e('AS QS GF Relay cookie viewer', 'as-qs-gf-relay'); ?></title>
         <style>
-            body { max-width: 64rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.5; }
-            table { width: 100%; min-width: 44rem; border-collapse: collapse; }
-            th, td { padding: .5rem; border: .0625rem solid #ccc; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-            code { overflow-wrap: anywhere; white-space: pre-wrap; }
-            .asqgfr-scroll { overflow-x: auto; }
+            body { max-width: 70rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.5; color: #1d2327; }
+            form { margin: 1.5rem 0; }
+            table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            th, td { padding: .75rem; border: .0625rem solid #d3d8dc; text-align: left; vertical-align: top; }
+            thead { background: #f1f4f6; }
+            tbody:nth-of-type(even) { background: #f8fafb; }
+            tbody + tbody tr:first-child th, tbody + tbody tr:first-child td { border-top-width: .15rem; }
+            td { overflow-wrap: anywhere; }
+            code { font-size: .9rem; overflow-wrap: anywhere; }
+            .asqgfr-key { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+            .asqgfr-phase { font-size: .75rem; color: #50575e; text-transform: uppercase; letter-spacing: .04em; }
+            .asqgfr-copy { cursor: pointer; padding: .15rem .5rem; }
+            @media (max-width: 40rem) {
+                table, tbody, tr, th, td { display: block; width: 100%; box-sizing: border-box; }
+                colgroup, thead { display: none; }
+                tbody { border: .0625rem solid #d3d8dc; margin-bottom: .75rem; }
+                tbody + tbody tr:first-child th, tbody + tbody tr:first-child td { border-top-width: 0; }
+                tbody tr + tr { border-top: .0625rem solid #d3d8dc; }
+                th, td { border: 0; padding: .5rem .75rem; }
+                th { padding-bottom: .15rem; }
+                td { padding-top: .15rem; }
+            }
         </style>
     </head>
     <body>
@@ -75,30 +92,48 @@ function asqgfr_render_diagnostics(): void
             <?php wp_nonce_field('asqgfr_clear_cookie', 'asqgfr_nonce'); ?>
             <button type="submit" name="asqgfr_clear" value="1"><?php esc_html_e('Clear this browser’s cookie', 'as-qs-gf-relay'); ?></button>
         </form>
-        <div class="asqgfr-scroll">
-            <table>
-                <caption><?php esc_html_e('Gravity Forms labels and values', 'as-qs-gf-relay'); ?></caption>
-                <thead><tr>
-                    <th scope="col"><?php esc_html_e('First (_1) key', 'as-qs-gf-relay'); ?></th>
-                    <th scope="col"><?php esc_html_e('First (_1) value', 'as-qs-gf-relay'); ?></th>
-                    <th scope="col"><?php esc_html_e('Latest (_0) key', 'as-qs-gf-relay'); ?></th>
-                    <th scope="col"><?php esc_html_e('Latest (_0) value', 'as-qs-gf-relay'); ?></th>
-                </tr></thead>
+        <table>
+            <colgroup><col style="width: 35%"><col style="width: 65%"></colgroup>
+            <thead><tr>
+                <th scope="col"><?php esc_html_e('Gravity Forms key', 'as-qs-gf-relay'); ?></th>
+                <th scope="col"><?php esc_html_e('Cookie value', 'as-qs-gf-relay'); ?></th>
+            </tr></thead>
+            <?php foreach ($rows as $row) : ?>
                 <tbody>
-                    <?php foreach ($rows as $row) : ?>
-                        <tr>
-                            <th scope="row"><code><?php echo esc_html($row['first_label']); ?></code></th>
-                            <td><?php echo esc_html($row['first_value']); ?></td>
-                            <td><code><?php echo esc_html($row['latest_label']); ?></code></td>
-                            <td><?php echo esc_html($row['latest_value']); ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    <?php if (!$rows) : ?>
-                        <tr><td colspan="4"><?php esc_html_e('No tracked values in this browser’s cookie.', 'as-qs-gf-relay'); ?></td></tr>
-                    <?php endif; ?>
+                    <tr>
+                        <th scope="row"><span class="asqgfr-key"><span class="asqgfr-phase"><?php esc_html_e('First', 'as-qs-gf-relay'); ?></span><code><?php echo esc_html($row['first_label']); ?></code><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['first_label']); ?>"><?php esc_html_e('Copy', 'as-qs-gf-relay'); ?></button></span></th>
+                        <td><?php echo esc_html($row['first_value']); ?></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><span class="asqgfr-key"><span class="asqgfr-phase"><?php esc_html_e('Latest', 'as-qs-gf-relay'); ?></span><code><?php echo esc_html($row['latest_label']); ?></code><button class="asqgfr-copy" type="button" data-copy="<?php echo esc_attr($row['latest_label']); ?>"><?php esc_html_e('Copy', 'as-qs-gf-relay'); ?></button></span></th>
+                        <td><?php echo esc_html($row['latest_value']); ?></td>
+                    </tr>
                 </tbody>
-            </table>
-        </div>
+            <?php endforeach; ?>
+            <?php if (!$rows) : ?>
+                <tbody>
+                        <tr>
+                            <td colspan="2"><?php esc_html_e('No tracked values in this browser’s cookie.', 'as-qs-gf-relay'); ?></td>
+                        </tr>
+                </tbody>
+            <?php endif; ?>
+        </table>
+        <script>
+            document.querySelectorAll('.asqgfr-copy').forEach(function (button) {
+                button.addEventListener('click', async function () {
+                    try {
+                        await navigator.clipboard.writeText(button.dataset.copy);
+                        button.textContent = '<?php echo esc_js(__('Copied', 'as-qs-gf-relay')); ?>';
+                        window.setTimeout(function () { button.textContent = '<?php echo esc_js(__('Copy', 'as-qs-gf-relay')); ?>'; }, 1500);
+                    } catch (error) {
+                        var range = document.createRange();
+                        range.selectNodeContents(button.parentElement.querySelector('code'));
+                        window.getSelection().removeAllRanges();
+                        window.getSelection().addRange(range);
+                    }
+                });
+            });
+        </script>
     </body>
     </html>
     <?php

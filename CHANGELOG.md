@@ -2,6 +2,11 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.6 - 2026-12-07
+
+- Show first and latest keys and values as readable two-column rows, with a copy button for each Gravity Forms key.
+- Stack mapping rows as cards on narrow screens.
+
 ## 0.1.5 - 2026-12-07
 
 - Simplify the cookie viewer to one four-column Gravity Forms mapping table for query-string and server values, one setup instruction, and the clear-cookie button.
