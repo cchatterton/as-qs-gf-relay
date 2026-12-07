@@ -79,6 +79,14 @@ function asqgfr_capture_request(): void
         $changed = true;
     }
 
+    if (is_singular()) {
+        $page_id = get_queried_object_id();
+        if ($page_id > 0) {
+            $payload = asqgfr_add_visit($payload, $page_id);
+            $changed = true;
+        }
+    }
+
     if (!$changed) {
         return;
     }

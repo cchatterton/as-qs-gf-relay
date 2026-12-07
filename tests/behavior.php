@@ -12,6 +12,8 @@ function get_option($name, $default) { return $GLOBALS['test_options'] ?? $defau
 function __($value, $domain) { return $value; }
 function is_admin() { return $GLOBALS['test_is_admin'] ?? false; }
 function is_preview() { return $GLOBALS['test_is_preview'] ?? false; }
+function is_singular() { return $GLOBALS['test_is_singular'] ?? false; }
+function get_queried_object_id() { return $GLOBALS['test_page_id'] ?? 0; }
 function is_ssl() { return true; }
 function wp_parse_url($url, $part) { return parse_url($url, $part); }
 function admin_url() { return 'https://example.test/wp-admin/'; }
@@ -29,6 +31,8 @@ function check($condition, $message) {
 }
 
 $GLOBALS['test_options'] = asqgfr_default_options();
+$GLOBALS['test_is_singular'] = true;
+$GLOBALS['test_page_id'] = 123;
 $_SERVER['QUERY_STRING'] = 'value=first&value=second&another=x';
 $_SERVER['HTTP_REFERER'] = 'https://example.org/start';
 asqgfr_capture_request();
@@ -37,6 +41,7 @@ check(count($payload['observations']) === 4, 'Repeated query keys and referrer c
 check(asqgfr_find_value($payload, 'qs', 'value', true) === 'first', 'First query value');
 check(asqgfr_find_value($payload, 'qs', 'value', false) === 'second', 'Latest query value');
 check(asqgfr_find_value($payload, 'server', 'HTTP_REFERER', true) === 'https://example.org/start', 'Referrer');
+check(count($payload['visits']) === 1 && $payload['visits'][0]['page_id'] === 123, 'First page visit captured');
 $rows = asqgfr_diagnostic_rows($payload);
 check($rows[0]['first_label'] === 'qs_value_1' && $rows[0]['latest_label'] === 'qs_value_0', 'Copyable query labels');
 check($rows[0]['first_value'] === 'first' && $rows[0]['latest_value'] === 'second', 'Readable first/latest values');
@@ -56,15 +61,18 @@ asqgfr_capture_request();
 $payload = asqgfr_read_payload();
 check(asqgfr_find_value($payload, 'qs', 'value', false) === 'third', 'Frontend query still captured');
 check(asqgfr_find_value($payload, 'server', 'HTTP_REFERER', false) === 'https://example.org/start', 'Internal admin referrer excluded');
+check(count($payload['visits']) === 2, 'Repeated page visit captured');
 
 $count = count($payload['observations']);
 $GLOBALS['test_is_admin'] = true;
 asqgfr_capture_request();
 check(count(asqgfr_read_payload()['observations']) === $count, 'Admin request excluded');
+check(count(asqgfr_read_payload()['visits']) === 2, 'Admin visit excluded');
 $GLOBALS['test_is_admin'] = false;
 $GLOBALS['test_is_preview'] = true;
 asqgfr_capture_request();
 check(count(asqgfr_read_payload()['observations']) === $count, 'Editor preview excluded');
+check(count(asqgfr_read_payload()['visits']) === 2, 'Preview visit excluded');
 $GLOBALS['test_is_preview'] = false;
 
 $payload = asqgfr_empty_payload();
@@ -75,6 +83,12 @@ $payload = asqgfr_fit_payload($payload);
 check(count($payload['observations']) <= 40, 'Timeline bounded');
 check(asqgfr_find_value($payload, 'qs', 'value', true) === '0', 'First value survives trimming');
 check(asqgfr_find_value($payload, 'qs', 'value', false) === '99', 'Latest value survives trimming');
+$payload = asqgfr_empty_payload();
+for ($i = 0; $i < 25; $i++) {
+    $payload = asqgfr_add_visit($payload, $i + 1);
+}
+$payload = asqgfr_fit_payload($payload);
+check(count($payload['visits']) === 20 && $payload['visits'][0]['page_id'] === 6, 'Page visit history bounded');
 
 $options = asqgfr_sanitize_options(array('server_keys' => array('REMOTE_ADDR', 'HTTP_AUTHORIZATION', array('bad'))));
 check($options['server_keys'] === array('REMOTE_ADDR'), 'Server allowlist');
@@ -87,7 +101,19 @@ $_SERVER['QUERY_STRING'] = '';
 unset($_SERVER['HTTP_REFERER']);
 asqgfr_capture_request();
 $payload = asqgfr_read_payload();
-check($payload['version'] === 2 && $payload['observations'] === array(), 'Old mixed-history cookie reset');
+check($payload['version'] === 3 && $payload['observations'] === array(), 'Old mixed-history cookie reset');
+unset($GLOBALS['asqgfr_payload']);
+$_COOKIE[ASQGFR_COOKIE_NAME] = json_encode(array('version' => 2, 'observations' => array(array('s' => 'qs', 'k' => 'campaign', 'v' => 'old', 't' => 1))));
+$payload = asqgfr_read_payload();
+check($payload['version'] === 3 && $payload['visits'] === array() && asqgfr_find_value($payload, 'qs', 'campaign', true) === 'old', 'Version 2 cookie history preserved');
+unset($GLOBALS['asqgfr_payload']);
+$_COOKIE[ASQGFR_COOKIE_NAME] = json_encode(asqgfr_empty_payload());
+$_SERVER['QUERY_STRING'] = '';
+$GLOBALS['test_options'] = array('capture_qs' => 0, 'server_keys' => array(), 'public_debug' => 0);
+$GLOBALS['test_page_id'] = 456;
+asqgfr_capture_request();
+$payload = asqgfr_read_payload();
+check($payload['observations'] === array() && count($payload['visits']) === 1 && $payload['visits'][0]['page_id'] === 456, 'Page visit captured without query or server attributes');
 check(asqgfr_clear_cookie() && !isset($_COOKIE[ASQGFR_COOKIE_NAME]) && asqgfr_read_payload()['observations'] === array(), 'Clear action removes this browser cookie and in-request payload');
 
 echo "All relay behaviour checks passed.\n";

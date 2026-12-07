@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 
 function asqgfr_empty_payload(): array
 {
-    return array('version' => 2, 'observations' => array());
+    return array('version' => 3, 'observations' => array(), 'visits' => array());
 }
 
 function asqgfr_cookie_options(int $expires): array
@@ -55,7 +55,7 @@ function asqgfr_read_payload(): array
     $decoded = $raw !== '' ? json_decode($raw, true) : null;
     $payload = asqgfr_empty_payload();
 
-    if (!is_array($decoded) || ($decoded['version'] ?? null) !== 2 || !is_array($decoded['observations'] ?? null)) {
+    if (!is_array($decoded) || !in_array($decoded['version'] ?? null, array(2, 3), true) || !is_array($decoded['observations'] ?? null)) {
         if ($raw !== '') {
             $GLOBALS['asqgfr_cookie_needs_reset'] = true;
         }
@@ -77,6 +77,24 @@ function asqgfr_read_payload(): array
             't' => max(0, (int) ($item['t'] ?? 0)),
         );
     }
+    if (is_array($decoded['visits'] ?? null)) {
+        foreach (array_slice($decoded['visits'], -20) as $visit) {
+            if (!is_array($visit) || !is_numeric($visit['page_id'] ?? null) || !is_numeric($visit['visited_at'] ?? null)) {
+                continue;
+            }
+            $page_id = (int) $visit['page_id'];
+            $visited_at = (int) $visit['visited_at'];
+            if ($page_id > 0 && $visited_at > 0) {
+                $payload['visits'][] = array('page_id' => $page_id, 'visited_at' => $visited_at);
+            }
+        }
+    }
+    return $payload;
+}
+
+function asqgfr_add_visit(array $payload, int $page_id): array
+{
+    $payload['visits'][] = array('page_id' => $page_id, 'visited_at' => time());
     return $payload;
 }
 
@@ -93,7 +111,15 @@ function asqgfr_encoded_size(array $payload): int
 
 function asqgfr_fit_payload(array $payload): array
 {
+    $payload['visits'] = array_slice($payload['visits'], -20);
     while (count($payload['observations']) > 40 || asqgfr_encoded_size($payload) > 3500) {
+        if (asqgfr_encoded_size($payload) > 3500 && $payload['visits']) {
+            array_shift($payload['visits']);
+            continue;
+        }
+        if (!$payload['observations']) {
+            break;
+        }
         $items = $payload['observations'];
         $first = array();
         $last = array();

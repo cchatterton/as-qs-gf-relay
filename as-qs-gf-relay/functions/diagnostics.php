@@ -48,8 +48,12 @@ function asqgfr_render_diagnostics(): void
         exit;
     }
 
+    $options = asqgfr_options();
     $payload = asqgfr_read_payload();
-    $rows = asqgfr_diagnostic_rows($payload);
+    $rows = array('qs' => array(), 'server' => array());
+    foreach (asqgfr_diagnostic_rows($payload) as $row) {
+        $rows[$row['source']][] = $row;
+    }
     $json = wp_json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     nocache_headers();
     header('Content-Type: text/html; charset=UTF-8');
@@ -83,30 +87,58 @@ function asqgfr_render_diagnostics(): void
             <?php wp_nonce_field('asqgfr_clear_cookie', 'asqgfr_nonce'); ?>
             <button type="submit" name="asqgfr_clear" value="1"><?php esc_html_e('Clear this browser’s cookie', 'as-qs-gf-relay'); ?></button>
         </form>
-        <?php if (!$rows) : ?>
-            <p><?php esc_html_e('No frontend observations are stored for this browser. Visit a frontend page, then refresh this viewer.', 'as-qs-gf-relay'); ?></p>
+        <?php foreach ($rows as $source => $section_rows) : ?>
+            <h2><?php echo esc_html($source === 'server' ? __('Server attributes', 'as-qs-gf-relay') : __('Query-string attributes', 'as-qs-gf-relay')); ?></h2>
+            <?php if (!$section_rows) : ?>
+                <?php if ($source === 'server' && empty($options['server_keys'])) : ?>
+                    <p><?php esc_html_e('No server attributes are selected under Settings → AS QS GF Relay.', 'as-qs-gf-relay'); ?></p>
+                <?php elseif ($source === 'server') : ?>
+                    <p><?php esc_html_e('No selected server values have been recorded for this browser. A referrer is present only when the browser sends HTTP_REFERER. Visit a frontend page after following a link, then refresh this viewer.', 'as-qs-gf-relay'); ?></p>
+                <?php else : ?>
+                    <p><?php esc_html_e('No query-string values have been recorded for this browser. Visit a frontend URL with a query string, then refresh this viewer.', 'as-qs-gf-relay'); ?></p>
+                <?php endif; ?>
+            <?php else : ?>
+                <div class="asqgfr-scroll">
+                    <table>
+                        <caption><?php echo esc_html($source === 'server' ? __('Server values for Gravity Forms', 'as-qs-gf-relay') : __('Query-string values for Gravity Forms', 'as-qs-gf-relay')); ?></caption>
+                        <thead><tr>
+                            <th scope="col"><?php esc_html_e('First (_1) key', 'as-qs-gf-relay'); ?></th>
+                            <th scope="col"><?php esc_html_e('First (_1) value', 'as-qs-gf-relay'); ?></th>
+                            <th scope="col"><?php esc_html_e('Latest (_0) key', 'as-qs-gf-relay'); ?></th>
+                            <th scope="col"><?php esc_html_e('Latest (_0) value', 'as-qs-gf-relay'); ?></th>
+                        </tr></thead>
+                        <tbody>
+                            <?php foreach ($section_rows as $row) : ?>
+                                <tr>
+                                    <th scope="row"><code><?php echo esc_html($row['first_label']); ?></code></th>
+                                    <td><?php echo esc_html($row['first_value']); ?></td>
+                                    <td><code><?php echo esc_html($row['latest_label']); ?></code></td>
+                                    <td><?php echo esc_html($row['latest_value']); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        <?php endforeach; ?>
+        <h2><?php esc_html_e('Pages visited', 'as-qs-gf-relay'); ?></h2>
+        <?php if (!$payload['visits']) : ?>
+            <p><?php esc_html_e('No page visits are stored for this browser yet. Visit a frontend page or post with an ID, then refresh this viewer.', 'as-qs-gf-relay'); ?></p>
         <?php else : ?>
-            <div class="asqgfr-scroll">
-                <table>
-                    <caption><?php esc_html_e('Gravity Forms labels and values', 'as-qs-gf-relay'); ?></caption>
-                    <thead><tr>
-                        <th scope="col"><?php esc_html_e('First (_1) key', 'as-qs-gf-relay'); ?></th>
-                        <th scope="col"><?php esc_html_e('First (_1) value', 'as-qs-gf-relay'); ?></th>
-                        <th scope="col"><?php esc_html_e('Latest (_0) key', 'as-qs-gf-relay'); ?></th>
-                        <th scope="col"><?php esc_html_e('Latest (_0) value', 'as-qs-gf-relay'); ?></th>
-                    </tr></thead>
-                    <tbody>
-                        <?php foreach ($rows as $row) : ?>
-                            <tr>
-                                <th scope="row"><code><?php echo esc_html($row['first_label']); ?></code></th>
-                                <td><?php echo esc_html($row['first_value']); ?></td>
-                                <td><code><?php echo esc_html($row['latest_label']); ?></code></td>
-                                <td><?php echo esc_html($row['latest_value']); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+            <table>
+                <thead><tr>
+                    <th scope="col"><?php esc_html_e('Page ID', 'as-qs-gf-relay'); ?></th>
+                    <th scope="col"><?php esc_html_e('Date visited', 'as-qs-gf-relay'); ?></th>
+                </tr></thead>
+                <tbody>
+                    <?php foreach ($payload['visits'] as $visit) : ?>
+                        <tr>
+                            <th scope="row"><?php echo esc_html((string) $visit['page_id']); ?></th>
+                            <td><?php echo esc_html(wp_date('Y-m-d H:i:s T', $visit['visited_at'])); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         <?php endif; ?>
         <h2><?php esc_html_e('Decoded JSON', 'as-qs-gf-relay'); ?></h2>
         <pre><?php echo esc_html(is_string($json) ? $json : '{}'); ?></pre>

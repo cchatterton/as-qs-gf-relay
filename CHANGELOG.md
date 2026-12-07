@@ -2,6 +2,11 @@
 
 All notable changes to AS QS GF Relay are recorded here.
 
+## 0.1.4 - 2026-12-07
+
+- Show query-string and selected server values, including referrers, in separate first/latest tables on the cookie viewer.
+- Record the page ID and visit date for the last 20 frontend page visits, preserving existing version 2 cookie observations.
+
 ## 0.1.3 - 2026-12-07
 
 - Show first and latest Gravity Forms keys and values in four separate viewer columns.
